@@ -25,7 +25,6 @@ Projet/
 │
 ├── evaluation/
 │  
-│
 └── docs/
     
 ```
