@@ -9,7 +9,7 @@ Projet/
 │
 ├── README.md
 ├── requirements.txt
-├── .env
+├── .venv
 ├── .gitignore
 │
 ├── data/
