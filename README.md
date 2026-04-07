@@ -1,6 +1,6 @@
 # Projet_DATA_Mining_Avancé_UseCase (Ebauche à améliorer)
 
-Keras + mlflow
+Tarification avec Keras + mlflow
 
 ## Structure du projet (Ebauche à améliorer)
 
