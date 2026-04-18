@@ -1,17 +1,47 @@
 # Python
 __pycache__/
-*.pyc
+*.py[cod]
+*.pyo
+*.pyd
 
-# Virtual env
+# Environnements virtuels
 .venv/
+venv/
+env/
+*.egg-info/
 
-# Data (optionnel)
-data/
+# Données brutes et prétraitées (trop lourdes pour git)
 data/raw/*
 data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Modèles entraînés
+outputs/models/*.keras
+outputs/models/*.h5
+
+# Courbes d'entraînement
+outputs/plots/*
+!outputs/plots/.gitkeep
+!outputs/models/.gitkeep
+
+# Fichiers binaires intermédiaires
+*.npy
+*.joblib
+*.parquet
 
 # Jupyter
 .ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# IDEs
+.idea/
+.vscode/
+*.iml
 
 # OS
 .DS_Store
+Thumbs.db
+
+# Logs et résultats temporaires
+*.log

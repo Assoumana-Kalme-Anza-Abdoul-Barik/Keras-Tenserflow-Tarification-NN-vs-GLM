@@ -1,0 +1,64 @@
+# ============================================================
+# 📦 ENVIRONNEMENT DATA SCIENCE — DMA 2026
+# ============================================================
+
+# Ce fichier liste toutes les dépendances nécessaires
+# pour exécuter le projet :
+# - preprocessing
+# - entraînement des modèles
+# - visualisation
+#  sauvegarde / chargement
+
+
+# ============================================================
+# 🧪 ENVIRONNEMENT & NOTEBOOK
+# ============================================================
+# Permet d'exécuter des notebooks interactifs pour exploration
+jupyter
+
+# ============================================================
+# 🔢 CALCUL NUMÉRIQUE & MANIPULATION DE DONNÉES
+# ============================================================
+# Calcul scientifique (arrays, opérations vectorisées)
+numpy
+# Manipulation de données tabulaires (DataFrame)
+pandas
+
+# ============================================================
+# 📊 VISUALISATION
+# ============================================================
+# Graphiques de base (courbes, histogrammes…)
+matplotlib
+# Visualisation avancée et statistique (heatmaps, distributions…)
+seaborn
+
+# ============================================================
+# 🤖 MACHINE LEARNING & DEEP LEARNING
+# ============================================================
+# Machine Learning classique (préprocessing, modèles, métriques)
+scikit-learn
+# Deep Learning (réseaux de neurones)
+tensorflow
+
+
+# ============================================================
+# 💾 SAUVEGARDE & SÉRIALISATION
+# ============================================================
+# Sauvegarde des modèles et objets Python
+joblib
+
+# ============================================================
+# ⚡ FORMAT DE DONNÉES OPTIMISÉS (BIG DATA)
+# ============================================================
+# Format colonne rapide (Apache Arrow)
+pyarrow
+# Lecture/écriture Parquet rapide
+fastparquet
+
+# ============================================================
+# 📝 NOTES
+# ============================================================
+# - Compatible avec Python ≥ 3.9 recommandé
+# - Installer avec : pip install -r requirements.txt
+# - Pour GPU TensorFlow → installation spécifique à prévoir
+# ============================================================
