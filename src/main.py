@@ -4,11 +4,11 @@ Point d'entrée principal — DMA 2026
 3 étapes indépendantes à lancer dans l'ordre :
 
   python src/main.py preprocess   ← Fait une seule fois par la personne data
-  python src/main.py train        ← Entraîne et sauvegarde les modèles .h5
-  python src/main.py predict      ← Charge les .h5 et fait des prédictions
+  python src/main.py train        ← Entraîne et sauvegarde les modèles .keras
+  python src/main.py predict      ← Charge les .keras et fait des prédictions
 
 Après l'étape train, personne n'a besoin de ré-entraîner.
-Les modèles .h5 sont dans models/ et se chargent directement.
+Les modèles .keras sont dans outputs/models/ et se chargent directement.
 """
 
 import sys
@@ -61,15 +61,15 @@ def step1_preprocess():
 
 
 # ============================================================
-# ÉTAPE 2 — Entraînement (sauvegarde les modèles .h5)
+# ÉTAPE 2 — Entraînement (sauvegarde les modèles .keras)
 # ============================================================
 
 def step2_train():
     """
     Charge les données prétraitées, entraîne les 3 modèles et les
-    sauvegarde au format .h5 dans models/.
+    sauvegarde au format .keras dans models/.
 
-    Les modèles .h5 peuvent ensuite être utilisés directement
+    Les modèles .keras peuvent ensuite être utilisés directement
     sans ré-entraînement.
     """
     print("\n" + "="*60)
@@ -124,7 +124,7 @@ def step2_train():
 
 
 # ============================================================
-# ÉTAPE 3 — Prédiction (charge les .h5, ne ré-entraîne pas)
+# ÉTAPE 3 — Prédiction (charge les .keras, ne ré-entraîne pas)
 # ============================================================
 
 def step3_predict(new_data_path: str = DATA_PATH):
@@ -194,7 +194,7 @@ def step3_predict(new_data_path: str = DATA_PATH):
 USAGE = """
 Usage :
   python src/main.py preprocess   ← Étape 1 : nettoie et sauvegarde les données
-  python src/main.py train        ← Étape 2 : entraîne et sauvegarde les modèles .h5
+  python src/main.py train        ← Étape 2 : entraîne et sauvegarde les modèles .keras
   python src/main.py predict      ← Étape 3 : prédit sans ré-entraîner
   python src/main.py all          ← Lance les 3 étapes d'un coup
 """
