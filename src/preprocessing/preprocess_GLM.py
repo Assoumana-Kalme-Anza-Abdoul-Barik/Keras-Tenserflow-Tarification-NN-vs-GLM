@@ -29,6 +29,7 @@ import os
 import numpy as np
 import pandas as pd
 import joblib
+import requests
 
 from sklearn.compose import ColumnTransformer
 from sklearn.model_selection import train_test_split
@@ -68,6 +69,14 @@ PROCESSED_DIR = os.path.join(
     "data", "processed"
 )
 
+# Google Drive
+DRIVE_FILE_ID = "1N5sETk44fpuZ-coIjgfadujY-87mtEV8"
+DRIVE_URL     = f"https://drive.google.com/uc?export=download&id={DRIVE_FILE_ID}"
+RAW_DIR       = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+    "data", "raw"
+)
+RAW_FILEPATH  = os.path.join(RAW_DIR, "insurance_data.csv")
 
 # ============================================================
 # Chargement brut — IDENTIQUE au pipeline NN
@@ -311,3 +320,36 @@ def preprocess_new_data(raw_df: pd.DataFrame, preprocessor) -> pd.DataFrame:
     X = get_feature_matrix(raw_df)
     X_proc = preprocessor.transform(X)
     return _to_dataframe(X_proc, preprocessor)
+
+
+def download_raw_data() -> str:
+    """Télécharge le CSV depuis Google Drive dans data/raw/ si absent."""
+    os.makedirs(RAW_DIR, exist_ok=True)
+    if os.path.exists(RAW_FILEPATH):
+        print(f"[download] Fichier déjà présent : {RAW_FILEPATH}")
+        return RAW_FILEPATH
+
+    print("[download] Téléchargement depuis Google Drive …")
+    session = requests.Session()
+    response = session.get(DRIVE_URL, stream=True)
+
+    token = None
+    for key, value in response.cookies.items():
+        if key.startswith("download_warning"):
+            token = value
+            break
+    if token:
+        response = session.get(DRIVE_URL, params={"confirm": token}, stream=True)
+
+    with open(RAW_FILEPATH, "wb") as f:
+        for chunk in response.iter_content(chunk_size=32768):
+            if chunk:
+                f.write(chunk)
+
+    print(f"[download] Fichier sauvegardé : {RAW_FILEPATH}")
+    return RAW_FILEPATH
+
+
+if __name__ == "__main__":
+    path = download_raw_data()
+    save_processed_data(path)
