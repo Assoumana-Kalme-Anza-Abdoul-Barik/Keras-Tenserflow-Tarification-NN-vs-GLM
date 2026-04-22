@@ -287,6 +287,8 @@ def save_processed_data(data_path: str, out_dir: str = PROCESSED_DIR) -> None:
 def load_processed_data(out_dir: str = PROCESSED_DIR) -> dict:
     """
     Charge tous les fichiers prétraités GLM depuis out_dir.
+    Si les fichiers n'existent pas encore, lance automatiquement le pipeline
+    (téléchargement + preprocessing) avant de charger.
 
     Returns
     -------
@@ -296,6 +298,14 @@ def load_processed_data(out_dir: str = PROCESSED_DIR) -> dict:
       X_train_frequency, X_test_frequency, y_train_frequency, y_test_frequency,
       X_train_severity,  X_test_severity,  y_train_severity,  y_test_severity
     """
+    # Si les fichiers n'existent pas, on lance le pipeline complet
+    expected_file = os.path.join(out_dir, "df_clean.parquet")
+    if not os.path.exists(expected_file):
+        print(f"[load] Fichiers prétraités absents dans {out_dir}")
+        print("[load] Lancement automatique du pipeline...")
+        raw_path = download_raw_data()
+        save_processed_data(raw_path, out_dir)
+
     def pq(name):
         return pd.read_parquet(os.path.join(out_dir, name))
 
@@ -318,7 +328,6 @@ def load_processed_data(out_dir: str = PROCESSED_DIR) -> dict:
         "y_train_severity": pq("y_train_severity.parquet").squeeze(),
         "y_test_severity":  pq("y_test_severity.parquet").squeeze(),
     }
-
 
 def preprocess_new_data(raw_df: pd.DataFrame, preprocessor) -> pd.DataFrame:
     """
