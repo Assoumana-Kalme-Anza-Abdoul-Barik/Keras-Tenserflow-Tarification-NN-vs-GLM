@@ -56,6 +56,8 @@ DROP_COLS = [
     "Premium",
     "N_claims_year",
     "Cost_claims_year",
+    "exposure",
+    "Year_matriculation", 
     "Date_start_contract",
     "Date_last_renewal",
     "Date_next_renewal",
@@ -121,10 +123,21 @@ def engineer_features(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
     ref_date = df["Date_last_renewal"]
     df["age_driver"] = (ref_date - df["Date_birth"]).dt.days / 365.25
-    df["licence_seniority"] = (ref_date - df["Date_driving_licence"]).dt.days / 365.25
-    df["contract_age"] = (ref_date - df["Date_start_contract"]).dt.days / 365.25
+    df["licence_seniority"] = (
+    (ref_date - df["Date_driving_licence"]).dt.days / 365.25
+    ).clip(lower=0)
+    df["contract_age"] = (
+    (ref_date - df["Date_start_contract"]).dt.days / 365.25
+    ).clip(lower=0)
     df["vehicle_age"] = ref_date.dt.year - df["Year_matriculation"]
-    df["has_lapsed"] = df["Date_lapse"].notna().astype(int)
+    df["has_lapsed"]  = df["Date_lapse"].notna().astype(int)
+    df["exposure"]    = (
+        (df["Date_next_renewal"] - df["Date_last_renewal"]).dt.days / 365.25
+    ).clip(lower=1e-6)
+
+    # ── Corrections ──────────────────────────────────────────────────────────
+    df["Type_risk"] = df["Type_risk"].astype(str)      # catégorielle OHE
+    df["N_doors"]   = df["N_doors"].replace(0, np.nan) # 0 aberrant → NaN
     return df
 
 
@@ -249,6 +262,19 @@ def save_processed_data(data_path: str, out_dir: str = PROCESSED_DIR) -> None:
     X_train_f, X_test_f, y_train_f, y_test_f = train_test_split(
         X, y_freq, test_size=0.2, random_state=42
     )
+    # Exposition alignée sur le split fréquence
+    exposure_freq = df["exposure"]
+    exp_train_f = exposure_freq.loc[X_train_f.index]
+    exp_test_f  = exposure_freq.loc[X_test_f.index]
+
+    exp_train_f.to_frame("exposure").to_parquet(
+        os.path.join(out_dir, "exposure_train_frequency.parquet")
+    )
+    exp_test_f.to_frame("exposure").to_parquet(
+        os.path.join(out_dir, "exposure_test_frequency.parquet")
+    )
+
+
     preprocessor_f = build_preprocessor(numeric_features, categorical_features)
     X_train_f_proc = _to_dataframe(preprocessor_f.fit_transform(X_train_f), preprocessor_f)
     X_test_f_proc  = _to_dataframe(preprocessor_f.transform(X_test_f), preprocessor_f)
@@ -327,6 +353,8 @@ def load_processed_data(out_dir: str = PROCESSED_DIR) -> dict:
         "X_test_severity":  pq("X_test_severity.parquet"),
         "y_train_severity": pq("y_train_severity.parquet").squeeze(),
         "y_test_severity":  pq("y_test_severity.parquet").squeeze(),
+        "exposure_train_frequency": pq("exposure_train_frequency.parquet").squeeze(),
+        "exposure_test_frequency":  pq("exposure_test_frequency.parquet").squeeze(),
     }
 
 def preprocess_new_data(raw_df: pd.DataFrame, preprocessor) -> pd.DataFrame:

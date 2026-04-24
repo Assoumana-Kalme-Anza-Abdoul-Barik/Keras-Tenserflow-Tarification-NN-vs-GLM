@@ -13,5 +13,8 @@ data/processed/*
 # Jupyter
 .ipynb_checkpoints/
 
+# Generated evaluation outputs
+evaluation/artifacts/
+
 # OS
 .DS_Store
