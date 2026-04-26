@@ -21,3 +21,9 @@ evaluation/artifacts/
 
 # Modeles entraines
 /models/
+
+# IDE
+.idea/
+
+# Outputs / artifacts
+outputs/
