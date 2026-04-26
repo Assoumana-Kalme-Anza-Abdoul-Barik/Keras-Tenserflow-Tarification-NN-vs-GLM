@@ -15,7 +15,7 @@ from evaluation.evaluation_glm import (
     comparer_tweedie_vs_frequence_severite,
     evaluer_diagnostics_gamma,
 )
-from src.modelisation_glm import (
+from src.models.modelisation_glm import (
     COLONNES_QUALITATIVES,
     COLONNES_QUANTITATIVES,
     ResultatsModelisation,

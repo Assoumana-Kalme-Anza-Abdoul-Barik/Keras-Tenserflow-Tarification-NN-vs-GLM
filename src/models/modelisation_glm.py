@@ -19,7 +19,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import OneHotEncoder
 from statsmodels.discrete.count_model import ZeroInflatedNegativeBinomialP
 
-CHEMIN_DONNEES_DEFAUT = Path(__file__).resolve().parents[1] / "data" / "processed"
+CHEMIN_DONNEES_DEFAUT = Path(__file__).resolve().parents[2] / "data" / "processed"
 
 COLONNES_BINAIRES = ["Payment", "Area", "Second_driver", "has_lapsed"]
 COLONNES_QUALITATIVES = [

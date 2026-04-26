@@ -43,7 +43,7 @@ from evaluation.visualisation_glm import (
     tracer_qq_inverse_gaussienne,
     tracer_relativites_tweedie,
 )
-from src.modelisation_glm import (
+from src.models.modelisation_glm import (
     CHEMIN_DONNEES_DEFAUT,
     ResultatsModelisation,
     executer_pipeline_modelisation,

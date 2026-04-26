@@ -10,7 +10,7 @@ import statsmodels.api as sm
 from sklearn.metrics import mean_absolute_error
 from statsmodels.stats.outliers_influence import variance_inflation_factor
 
-from src.modelisation_glm import ResultatsModelisation
+from src.models.modelisation_glm import ResultatsModelisation
 
 
 def calculer_metriques_surdispersion(
