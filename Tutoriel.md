@@ -6,7 +6,7 @@ Dans ce tutoriel, nous allons comparer deux approches pour predire la prime de r
 - GLM (Generalized Linear Model) : modèle statistique classique
 - RNN (Recurrent Neural Network) : modèle de deep learning pour données séquentielles
 
-## Description des données
+## 1. Description des données
 Le dataset contient les variables :
 - **Premium** :
 - **Seniority** :
@@ -42,4 +42,15 @@ import pandas as pd
 
 df = pd.read_csv('insurance.csv', sep=';', low_memory=False)
 print(df.head())
+
 ```
+## 2. Modèle GLM
+Le GLM est utilisé en assurance notamment avec une distribution de type Poisson ou Gamma.
+
+### Entrainement
+
+### Avantages
+- Interprétable
+- Rapide à entrainer 
+- Standard en actuariat
+
