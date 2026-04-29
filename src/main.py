@@ -123,11 +123,12 @@ def sauvegarder_modele_tweedie(
     joblib.dump(tweedie.resultat, chemin_tweedie)
     joblib.dump(contexte.preprocesseur, chemin_preprocesseur)
 
+    # --- Chemins relatifs à la racine du projet (portables sur tout serveur) ---
     metadonnees = {
         "modele_production": "Tweedie",
         "chemins": {
-            "modele_tweedie": chemin_tweedie,
-            "preprocesseur": chemin_preprocesseur,
+            "modele_tweedie": chemin_tweedie.relative_to(RACINE_PROJET).as_posix(),
+            "preprocesseur": chemin_preprocesseur.relative_to(RACINE_PROJET).as_posix(),
         },
         "colonnes_modele_tweedie": getattr(
             tweedie.resultat.model, "exog_names", []
