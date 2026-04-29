@@ -54,3 +54,24 @@ Le GLM est utilisé en assurance notamment avec une distribution de type Poisson
 - Rapide à entrainer 
 - Standard en actuariat
 
+## 3. Modèle RNN
+
+Les RNN utiles si les données incluent une dimension temporelle .
+
+### Préparation des données
+
+### Modeles
+
+### Avantage
+- Capture des dépendances temporelles
+- Plus flexible
+- Potentiellement plus performant
+
+## 4. Comparaison des modèles
+
+| **Critère** | **GLM** | **RNN** |
+|----------|----------|----------|
+| Interprétabilité  | Valeur   | Valeur   |
+| Performance  | Valeur   | Valeur   |
+| Complexité | Faible   | élevé   |
+| Données temporelles  | Valeur   | Valeur   |
