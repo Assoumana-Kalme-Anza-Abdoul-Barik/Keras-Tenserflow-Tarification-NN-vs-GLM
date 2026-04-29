@@ -49,6 +49,35 @@ Le GLM est utilisé en assurance notamment avec une distribution de type Poisson
 
 ### Entrainement
 
+#### GLM Poisson (pour le calcul de la fréquence)
+
+```python
+import pandas as pd
+
+df = pd.read_csv('insurance.csv', sep=';', low_memory=False)
+print(df.head())
+
+```
+#### GLM Gamma (pour le calcul de la séverité)
+
+```python
+import pandas as pd
+
+df = pd.read_csv('insurance.csv', sep=';', low_memory=False)
+print(df.head())
+
+```
+
+#### GLM Binomial négatif (pour la comparaison)
+
+```python
+import pandas as pd
+
+df = pd.read_csv('insurance.csv', sep=';', low_memory=False)
+print(df.head())
+
+```
+
 ### Avantages
 - Interprétable
 - Rapide à entrainer 
