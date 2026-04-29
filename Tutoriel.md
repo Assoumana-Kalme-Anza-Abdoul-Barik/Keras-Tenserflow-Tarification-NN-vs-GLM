@@ -104,3 +104,36 @@ Les RNN utiles si les données incluent une dimension temporelle .
 | Performance  | Valeur   | Valeur   |
 | Complexité | Faible   | élevé   |
 | Données temporelles  | Valeur   | Valeur   |
+
+## 5. Evaluation (GLM predictions, RNN predictions, GLM RMSE, RNN RMSE)
+```python
+import pandas as pd
+
+df = pd.read_csv('insurance.csv', sep=';', low_memory=False)
+print(df.head())
+
+```
+# Suivi des expériences avec MLflow
+
+## 6. tracking des expériences
+code pour logger ton modèle GLM ou RNN :
+```python
+import pandas as pd
+
+df = pd.read_csv('insurance.csv', sep=';', low_memory=False)
+print(df.head())
+
+```
+## 7. Comparaison GLM vs RNN avec MLflow
+
+| **Critère** | **GLM** | **RNN** |
+|----------|----------|----------|
+| Interprétabilité  | Valeur   | Valeur   |
+| Performance  | Valeur   | Valeur   |
+| Complexité | Faible   | élevé   |
+| Données temporelles  | Valeur   | Valeur   |
+
+## Conclusion
+- Le GLM reste une référence en assurance pour sa robustesse et son interprétabilité
+- Le RNN peut améliorer la performance si les données sont riches et temporelles
+- Le choix dépend du compromis entre explicabilité et performance
