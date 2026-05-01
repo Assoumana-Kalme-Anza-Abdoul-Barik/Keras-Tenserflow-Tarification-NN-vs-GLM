@@ -18,7 +18,7 @@ import tensorflow as tf
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from src.preprocessing.preprocess import (
+from src.preprocessing.preprocess_nn import (
     save_processed_data, load_processed_data,
     load_data, clean_data, engineer_features, preprocess_new_data,
 )
@@ -58,7 +58,7 @@ def step_preprocess():
 
 def step_train():
     print("\n" + "="*50)
-    print("  ENTRAÎNEMENT — Model Premium direct")
+    print("  ENTRAÎNEMENT — M2 Premium direct")
     print("="*50)
     _setup_gpu()
 
@@ -70,7 +70,7 @@ def step_train():
     history = model.fit(
         d["X_train"], d["y_train"],
         validation_split = 0.2,
-        epochs           = 50,
+        epochs           = 100,
         batch_size       = 512,
         callbacks        = get_callbacks(),
         verbose          = 1,
@@ -114,9 +114,8 @@ def step_predict(data_path: str = DATA_PATH):
     print(f"✓ Prédictions sauvegardées : {out}")
     print(result.head(10).to_string())
 
-# ============================================================
-# Main
-# ============================================================
+
+# ── Main ──────────────────────────────────────────────────────────────────────
 
 USAGE = """
 Usage :
