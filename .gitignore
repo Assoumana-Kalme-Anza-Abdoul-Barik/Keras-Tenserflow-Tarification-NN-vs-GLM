@@ -1,19 +1,85 @@
+# ========================
 # Python
+# ========================
 __pycache__/
-*.pyc
+*.py[cod]
+*.pyo
+*.pyd
+*.so
 
-# Virtual env
+# Environnements virtuels
+venv/
+env/
 .venv/
+ENV/
 
-# Data (optionnel)
-data/
-data/raw/*
-data/processed/*
-
+# ========================
 # Jupyter
+# ========================
 .ipynb_checkpoints/
 
-# OS
+# ========================
+# IDE / Editor
+# ========================
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ========================
+# OS files
+# ========================
 .DS_Store
+Thumbs.db
 
+# ========================
+# Logs
+# ========================
+*.log
 
+# ========================
+# Data (IMPORTANT ⚠️)
+# ========================
+data/
+!data/.gitkeep
+
+# ========================
+# Outputs / Models
+# ========================
+outputs/
+models/
+*.keras
+*.h5
+*.pt
+*.pth
+*.pkl
+*.joblib
+*.onnx
+
+# ========================
+# Secrets / config
+# ========================
+.env
+*.env
+
+# ========================
+# Tests / coverage
+# ========================
+.coverage
+htmlcov/
+.pytest_cache/
+
+# ========================
+# Build / dist
+# ========================
+build/
+dist/
+*.egg-info/
+
+# ========================
+# Misc
+# ========================
+*.csv
+*.xlsx
+*.parquet
+*.db

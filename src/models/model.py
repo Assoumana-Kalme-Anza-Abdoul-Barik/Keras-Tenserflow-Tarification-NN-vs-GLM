@@ -1,15 +1,7 @@
 """
-model.py — Architectures de réseaux de neurones (version épurée)
-=================================================================
-
-Corrections vs version précédente
-----------------------------------
-- Ordre correct des couches : Dense(linear) → BatchNorm → ReLU → Dropout.
-  (L'ancienne version appliquait ReLU AVANT BatchNorm dans _dense_block.)
-- Toutes les couches cachées passent par _dense_block → architecture cohérente.
-- Kernel initializer He Normal explicite (optimal pour ReLU).
-- Régularisation L2 ajoutée sur les Dense (absente avant).
-- get_callbacks() : patience EarlyStopping / ReduceLR documentées et justifiées.
+model.py — Réseau de neurones pour la tarification directe
+===============================================================
+Prédit Premium (€) directement — sortie softplus (garantit > 0).
 """
 
 from tensorflow import keras
@@ -64,7 +56,7 @@ def _dense_block(units: int, dropout: float = 0.25, l2: float = 1e-4) -> list:
     return [
         layers.Dense(
             units,
-            activation="linear",                    # activation reportée après BN
+            activation="linear",                 
             kernel_initializer="he_normal",
             kernel_regularizer=regularizers.l2(l2),
         ),
@@ -74,9 +66,7 @@ def _dense_block(units: int, dropout: float = 0.25, l2: float = 1e-4) -> list:
     ]
 
 
-# ── Modèle 1 — Prime avec log1p ───────────────────────────────────────────────
-
-def build_premium_model(
+def build_model(
     input_dim : int,
     units     : list[int] = [128, 64, 32],
     dropout   : float     = 0.25,
@@ -84,36 +74,10 @@ def build_premium_model(
     lr        : float     = 5e-4,
 ) -> keras.Sequential:
     """
-    Prédit log1p(Premium) → sortie linéaire (pas de contrainte de positivité).
-    Les prédictions négatives sont gérées par np.clip dans predict_real_scale().
+    Réseau pour prédire Premium (€) directement.
 
-    Toutes les couches cachées passent par _dense_block pour uniformité.
-    """
-    model = keras.Sequential([
-        layers.Input(shape=(input_dim,)),
-        *[layer for u in units for layer in _dense_block(u, dropout, l2)],
-        layers.Dense(1, activation="linear"),
-    ])
-    model.compile(
-        optimizer=keras.optimizers.Adam(learning_rate=lr, amsgrad=True),
-        loss="mse",
-        metrics=["mae"],
-    )
-    return model
-
-
-# ── Modèle 2 — Prime directe (sans log) ──────────────────────────────────────
-
-def build_premium_direct_model(
-    input_dim : int,
-    units     : list[int] = [128, 64, 32],
-    dropout   : float     = 0.25,
-    l2        : float     = 1e-4,
-    lr        : float     = 5e-4,
-) -> keras.Sequential:
-    """
-    Prédit Premium brut → sortie softplus pour garantir des valeurs > 0.
-    softplus(x) = log(1 + e^x) : smooth, strictement positive, dérivable partout.
+    Sortie softplus : log(1 + e^x) — lisse, strictement positive.
+    MSE sur l'échelle brute → pénalise les erreurs absolues en euros.
     """
     model = keras.Sequential([
         layers.Input(shape=(input_dim,)),
