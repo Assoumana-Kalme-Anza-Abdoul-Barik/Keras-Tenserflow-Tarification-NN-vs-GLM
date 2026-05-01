@@ -1,9 +1,9 @@
-# 🧠 Guide Keras pour Débutants
+# Guide Keras pour Débutants
 ### Dans le cadre d'un projet de tarification en assurance
 
 ---
 
-## 📌 Sommaire
+## Sommaire
 
 1. [Qu'est-ce que Keras ?](#1-quest-ce-que-keras)
 2. [À quoi ça sert ?](#2-à-quoi-ça-sert)
@@ -21,7 +21,7 @@
 
 Elle a été conçue pour être **simple, rapide et accessible**, même pour les débutants. Depuis 2019, Keras est intégré directement dans **TensorFlow** (la bibliothèque de Google), ce qui en fait aujourd'hui l'une des interfaces les plus utilisées au monde pour le Deep Learning.
 
-> 💡 **En résumé** : Keras, c'est comme une boîte à outils qui te permet de construire des modèles d'intelligence artificielle sans avoir à coder tout from scratch.
+>  **En résumé** : Keras, c'est comme une boîte à outils qui te permet de construire des modèles d'intelligence artificielle sans avoir à coder tout from scratch.
 
 ---
 
@@ -31,11 +31,11 @@ Keras permet de créer des modèles d'apprentissage automatique pour résoudre d
 
 | Cas d'usage | Exemple concret |
 |---|---|
-| 🔢 Régression | Prédire un montant (ex : **tarification en assurance**) |
-| 🏷️ Classification | Détecter une fraude (oui / non) |
-| 🖼️ Vision par ordinateur | Reconnaître des images |
-| 📝 Traitement du langage | Analyser des avis clients |
-| 📈 Séries temporelles | Prévision de sinistres |
+| Régression | Prédire un montant (ex : **tarification en assurance**) |
+| Classification | Détecter une fraude (oui / non) |
+| Vision par ordinateur | Reconnaître des images |
+| Traitement du langage | Analyser des avis clients |
+| Séries temporelles | Prévision de sinistres |
 
 ### Dans notre projet de tarification assurance :
 Keras est utilisé pour construire un modèle qui **prédit la prime à appliquer** à un assuré en fonction de ses caractéristiques (âge, véhicule, historique de sinistres, etc.).
@@ -78,13 +78,13 @@ pip install tensorflow
 pip install tensorflow mlflow scikit-learn pandas numpy matplotlib
 ```
 
-> ⚠️ **Note** : Si tu travailles sur GPU (carte graphique NVIDIA), installe `tensorflow-gpu` à la place pour des entraînements beaucoup plus rapides.
+> **Note** : Si l'on travaille sur GPU, on installe `tensorflow-gpu` à la place pour des entraînements beaucoup plus rapides.
 
 ---
 
-## 4. Vérifier que Keras est bien installé
+## 4. Vérification que Keras est bien installé
 
-Ouvre un terminal Python ou un notebook Jupyter et exécute le code suivant :
+Ouvrir un terminal Python ou un notebook Jupyter et exécute le code suivant :
 
 ```python
 import tensorflow as tf
@@ -95,7 +95,7 @@ print("Version TensorFlow :", tf.__version__)
 print("Version Keras      :", keras.__version__)
 ```
 
-### ✅ Résultat attendu (exemple) :
+###  Résultat attendu (exemple) :
 ```
 Version TensorFlow : 2.13.0
 Version Keras      : 2.13.0
@@ -113,7 +113,7 @@ model = Sequential([
     Dense(1)
 ])
 
-print("✅ Keras fonctionne correctement !")
+print(" Keras fonctionne correctement !")
 model.summary()
 ```
 
@@ -151,7 +151,7 @@ Un réseau de neurones est organisé en **couches (layers)** :
 
 Chaque connexion entre neurones a un **poids (weight)**. Pendant l'entraînement, le modèle ajuste ces poids pour **minimiser l'erreur** entre la prédiction et la vraie valeur. Ce processus s'appelle la **rétropropagation (backpropagation)**.
 
-> 💡 **Analogie** : Imagine que tu apprends à estimer le prix d'une voiture. Au début tu te trompes beaucoup. Après chaque erreur, tu ajustes ton jugement. C'est exactement ce que fait un réseau de neurones !
+> **Analogie** : Imagine que tu apprends à estimer le prix d'une voiture. Au début tu te trompes beaucoup. Après chaque erreur, tu ajustes ton jugement. C'est exactement ce que fait un réseau de neurones !
 
 ---
 
@@ -206,9 +206,9 @@ model = Sequential([
 ])
 ```
 
-> 📌 **activation='relu'** : Fonction d'activation qui introduit de la non-linéarité (le modèle peut apprendre des relations complexes).
+> **activation='relu'** : Fonction d'activation qui introduit de la non-linéarité (le modèle peut apprendre des relations complexes).
 > 
-> 📌 **Dropout(0.2)** : Désactive 20% des neurones aléatoirement à chaque étape pour éviter le **surapprentissage (overfitting)**.
+> **Dropout(0.2)** : Désactive 20% des neurones aléatoirement à chaque étape pour éviter le **surapprentissage (overfitting)**.
 
 ### Étape 3 — Compiler le modèle
 
@@ -237,7 +237,7 @@ history = model.fit(
 
 ---
 
-## 7. Comment évaluer un réseau de neurones ?
+## 7. Evaluation d'un réseau de neurones ?
 
 ### Évaluation sur les données de test
 
@@ -266,7 +266,7 @@ print(f"RMSE : {np.sqrt(mean_squared_error(y_test, y_pred)):.2f} €")
 print(f"R²   : {r2_score(y_test, y_pred):.4f}")
 ```
 
-### Visualiser les courbes d'apprentissage
+### Visualisation des courbes d'apprentissage
 
 ```python
 import matplotlib.pyplot as plt
@@ -295,8 +295,8 @@ plt.tight_layout()
 plt.show()
 ```
 
-> ✅ **Bon signe** : Les courbes Train et Val descendent ensemble.  
-> ⚠️ **Surapprentissage (Overfitting)** : La courbe Train descend mais Val remonte → le modèle mémorise au lieu d'apprendre.
+> **Bon signe** : Les courbes Train et Val descendent ensemble.  
+> **Surapprentissage (Overfitting)** : La courbe Train descend mais Val remonte → le modèle mémorise au lieu d'apprendre.
 
 ### Intégration avec MLflow (suivi des expériences)
 
@@ -318,12 +318,12 @@ with mlflow.start_run():
     # Sauvegarder le modèle
     mlflow.keras.log_model(model, "model_tarification")
 
-print("✅ Expérience enregistrée dans MLflow !")
+print(" Expérience enregistrée dans MLflow !")
 ```
 
 ---
 
-## 🎯 Récapitulatif
+## Récapitulatif
 
 ```
 1. Installer Keras      →  pip install tensorflow
