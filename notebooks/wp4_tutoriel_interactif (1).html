@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WP4 — Tarification automobile par réseaux de neurones</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;font-size:15px;line-height:1.7;background:#f5f5f0;color:#1a1a2e}
+.hdr{background:#0c2340;color:#e8edf5;padding:2rem 3rem}
+.hdr h1{font-size:21px;font-weight:400;margin-bottom:6px}
+.hdr p{font-size:13px;color:#8faac8;line-height:1.6}
+.nav{display:flex;background:#fff;border-bottom:1px solid #ddd;position:sticky;top:0;z-index:100;box-shadow:0 2px 6px rgba(0,0,0,.07)}
+.nt{flex:1;padding:.9rem 1rem;font-size:13px;font-weight:500;border:none;border-bottom:3px solid transparent;background:none;cursor:pointer;color:#888;transition:all .2s;text-align:center}
+.nt:hover{color:#1a1a2e;background:#f8f8f8}
+.nt.a1{border-bottom-color:#185fa5;color:#185fa5}
+.nt.a2{border-bottom-color:#534ab7;color:#534ab7}
+.nt.a3{border-bottom-color:#712b13;color:#712b13}
+.pane{display:none;max-width:900px;margin:0 auto;padding:2rem 2rem 4rem}
+.pane.on{display:block}
+.lh{padding:1.4rem 1.8rem;border-radius:10px;margin-bottom:1.8rem;border:1px solid}
+.lh1{background:#e6f1fb22;border-color:#b5d4f455}
+.lh2{background:#eeedfe22;border-color:#afa9ec55}
+.lh3{background:#faece722;border-color:#f5c4b355}
+.lt{font-size:10px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;margin-bottom:.4rem}
+.lt1{color:#185fa5}.lt2{color:#534ab7}.lt3{color:#712b13}
+.lh h2{font-size:18px;font-weight:500;margin-bottom:.3rem}
+.lh p{font-size:13px;color:#555}
+.recap{background:#fff;border-left:3px solid #bbb;border-radius:0 8px 8px 0;padding:.9rem 1.2rem;margin:1.5rem 0 2rem;font-size:13.5px;color:#444;line-height:1.7}
+.rl{display:block;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#999;margin-bottom:.4rem}
+.mc{margin-bottom:1.2rem}
+.mc h1{font-size:20px;font-weight:500;margin:1.2rem 0 .6rem;color:#1a1a2e}
+.mc h2{font-size:17px;font-weight:500;margin:1.4rem 0 .5rem;color:#1a1a2e}
+.mc h3{font-size:15px;font-weight:500;margin:1rem 0 .4rem;color:#333}
+.mc h4{font-size:14px;font-weight:500;margin:.8rem 0 .3rem;color:#444}
+.mc p{margin-bottom:.7rem;color:#333}
+.mc ul{margin:.5rem 0 .7rem 1.4rem}
+.mc li{margin-bottom:.3rem;color:#333}
+.mc blockquote{border-left:3px solid #ddd;padding:.4rem .9rem;color:#555;margin:.5rem 0;font-style:italic}
+.mc strong{font-weight:600;color:#1a1a2e}
+.mc code{background:#f0f0ec;border-radius:4px;padding:1px 5px;font-family:'Courier New',monospace;font-size:13px;color:#c0392b}
+.mc pre{background:#1e1e2e;border-radius:8px;padding:1rem 1.2rem;margin:.8rem 0;overflow-x:auto}
+.mc pre code{background:none;color:#cdd6f4;padding:0;font-size:13px;line-height:1.75}
+.mc table{width:100%;border-collapse:collapse;font-size:13px;margin:.8rem 0}
+.mc th{background:#f4f4f0;padding:7px 12px;text-align:left;font-weight:500;border-bottom:1px solid #ddd;color:#1a1a2e}
+.mc td{padding:7px 12px;border-bottom:.5px solid #eee;color:#444}
+.mc hr{border:none;border-top:1px solid #e0e0e0;margin:1.5rem 0}
+.cc{background:#1e1e2e;border-radius:10px;margin:1rem 0;overflow:hidden}
+.cb{padding:.9rem 1.2rem;font-family:'Courier New',monospace;font-size:12.5px;line-height:1.75;color:#cdd6f4;overflow-x:auto;white-space:pre;margin:0;border:none}
+.kw{color:#cba6f7}.cm{color:#6c7086;font-style:italic}.st{color:#a6e3a1}.nb{color:#fab387}.fn{color:#89b4fa}
+.ot{background:#f0f0ec;border-radius:0 0 8px 8px;margin:-2px 0 1rem;padding:.6rem 1.2rem;font-family:'Courier New',monospace;font-size:12px;color:#333;white-space:pre;border-top:1px solid #ddd;overflow-x:auto}
+.nb2{display:flex;justify-content:space-between;align-items:center;margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid #eee}
+.btn{padding:9px 22px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:1px solid #ccc;background:#fff;color:#333;transition:all .15s}
+.btn:hover{background:#f0f0f0}
+.btn.pri{background:#0c2340;color:#fff;border-color:#0c2340}
+.btn.pri:hover{background:#1a3a5c}
+.btn:disabled{opacity:.3;cursor:default;pointer-events:none}
+.pg{font-size:13px;color:#999}
+@media(max-width:700px){.hdr{padding:1.2rem}.pane{padding:1.2rem 1rem 3rem}}</style>
+</head>
+<body>
+<div class="hdr">
+  <h1>Tarification automobile par réseaux de neurones — GLM vs MLP</h1>
+  <p>Groupe A2 · ISFA 2026<br>
+  Niveau 1 : Maty Gueye, N'ganga, Diabou &nbsp;·&nbsp;
+  Niveau 2 : Massile Badaro, Hawa Diallo, Koami Bernardin Zante &nbsp;·&nbsp;
+  Niveau 3 : Assoumana, Cheick Bakayoko, Moupolo<br>
+  Objectif : sur 105 555 contrats automobiles réels, comparer l'approche GLM classique
+  à un réseau de neurones Keras/TensorFlow qui prédit la prime directement.
+  Évaluer le gain de précision, le coût en interprétabilité,
+  et les conditions d'un déploiement conforme en assurance.</p>
+</div>
+<nav class="nav">
+  <button class="nt a1" onclick="show(1)">1 · Débutant</button>
+  <button class="nt"     onclick="show(2)">2 · Intermédiaire</button>
+  <button class="nt"     onclick="show(3)">3 · Avancé</button>
+</nav>
+<div id="p1" class="pane on">
+  <div class="lh lh1">
+    <div class="lt lt1">Niveau 1 · Débutant</div>
+    <h2>Premiers pas avec Keras en tarification assurance</h2>
+    <p>Auteurs : Maty Gueye · N'ganga · Diabou &nbsp;·&nbsp; Source : tutoriel_keras_niveau1_simplifie.ipynb</p>
+  </div>
+  <div class="mc"><h1>Guide Keras pour Débutants</h1>
+<h3>Dans le cadre d'un projet de tarification en assurance</h3>
+<hr>
+<h2>Sommaire</h2>
+<p>1. Qu'est-ce que Keras ? 2. À quoi ça sert ? 3. Installation de Keras 4. Vérifier que Keras est bien installé 5. Qu'est-ce qu'un réseau de neurones ? 6. Comment construire un réseau de neurones avec Keras ? 7. Comment évaluer un réseau de neurones ?</p></div>
+<div class="mc"><hr>
+<h2>1. Qu'est-ce que Keras ?</h2>
+<p><strong>Keras</strong> est une bibliothèque Python open-source dédiée à la construction et à l'entraînement de réseaux de neurones (Deep Learning).</p>
+<p>Elle a été conçue pour être <strong>simple, rapide et accessible</strong>, même pour les débutants. Depuis 2019, Keras est intégré directement dans <strong>TensorFlow</strong> (la bibliothèque de Google), ce qui en fait aujourd'hui l'une des interfaces les plus utilisées au monde pour le Deep Learning.</p>
+<blockquote><strong>En résumé</strong> : Keras, c'est comme une boîte à outils qui te permet de construire des modèles d'intelligence artificielle sans avoir à tout coder from scratch.</blockquote></div>
+<div class="mc"><hr>
+<h2>2. À quoi ça sert ?</h2>
+<p>Keras permet de créer des modèles d'apprentissage automatique pour résoudre des problèmes comme :</p>
+<table><tr><th>Cas d'usage</th><th>Exemple concret</th></tr><tr><td>Régression</td><td>Prédire un montant (ex : <strong>tarification en assurance</strong>)</td></tr><tr><td>Classification</td><td>Détecter une fraude (oui / non)</td></tr><tr><td>Vision par ordinateur</td><td>Reconnaître des images</td></tr><tr><td>Traitement du langage</td><td>Analyser des avis clients</td></tr><tr><td>Séries temporelles</td><td>Prévision de sinistres</td></tr></table>
+<h3>Dans notre projet de tarification assurance :</h3>
+Keras est utilisé pour construire un modèle qui <strong>prédit la prime à appliquer</strong> à un assuré en fonction de ses caractéristiques (âge, véhicule, historique de sinistres, etc.).</div>
+<div class="mc"><hr>
+<h2>3. Installation de Keras</h2>
+<p>Keras est inclus dans <strong>TensorFlow</strong>, donc il suffit d'installer TensorFlow.</p>
+<h3>Prérequis</h3>
+<ul><li>Python <strong>3.8 ou supérieur</strong> installé</li>
+<li>pip (gestionnaire de paquets Python)</li></ul></div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"cm"</span>># Installation de TensorFlow (qui inclut Keras)</span>
+
+! pip install tensorflow scikit-learn pandas numpy </pre></div>
+<div class="ot">Requirement already satisfied: tensorflow in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (2.21.0)
+Requirement already satisfied: scikit-learn in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (1.7.2)
+Requirement already satisfied: pandas in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (2.3.3)
+Requirement already satisfied: numpy in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (2.3.3)
+Requirement already satisfied: absl-py&gt;=1.0.0 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from tensorflow) (2.4.0)
+Requirement already satisfied: astunparse&gt;=1.6.0 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from tensorflow) (1.6.3)
+Requirement already satisfied: flatbuffers&gt;=25.9.23 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from tensorflow) (25.12.19)
+Requirement already satisfied: gast!=0.5.0,!=0.5.1,!=0.5.2,&gt;=0.2.1 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from tensorflow) (0.7.0)
+Requirement already satisfied: google_pasta&gt;=0.1.1 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from tensorflow) (0.2.0)
+Requirement already satisfied: libclang&gt;=13.0.0 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from tensorflow) (18.1.1)
+Requirement already satisfied: opt_einsum&gt;=2.3.2 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from tensorflow) (3.4.0)
+Requirement already satisfied: packaging in /Users/matygueye/Library/Python/3.13/lib/python/site-packages (from tensorflow) (25.0)
+Requirement already satisfied: protobuf&lt;8.0.0,&gt;=6.31.1 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from tensorflow) (7.34.1)
+Requirement already satisfied: requests&lt;3,&gt;=2.21.0 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from tensorflow) (2.32.5)
+Requirement already satisfied: setuptools in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from tensorflow) (80.9.0)
+Requirement already satisfied: six&gt;=1.12.0 in /Users/matygueye/Library/Python/3.13/lib/python/site-packages (from tensorflow) (1.17.0)
+Requirement already satisfied: termcolor&gt;=1.1.0 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from tensorflow) (3.3.0)
+Requirement already satisfied: typing_extensions&gt;=3.6.6 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from tensorflow) (4.15.0)
+Requirement already satisfied: wrapt&gt;=1.11.0 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from tensorflow) (2.1.2)
+Requirement already satisfied: grpcio&lt;2.0,&gt;=1.24.3 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from tensorflow) (1.80.0)
+Requirement already satisfied: keras&gt;=3.12.0 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from tensorflow) (3.14.0)
+Requirement already satisfied: h5py&lt;3.15.0,&gt;=3.11.0 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from tensorflow) (3.14.0)
+Requirement already satisfied: ml_dtypes&lt;1.0.0,&gt;=0.5.1 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from tensorflow) (0.5.4)
+Requirement already satisfied: charset_normalizer&lt;4,&gt;=2 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from requests&lt;3,&gt;=2.21.0-&gt;tensorflow) (3.4.3)
+Requirement already satisfied: idna&lt;4,&gt;=2.5 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from requests&lt;3,&gt;=2.21.0-&gt;tensorflow) (3.10)
+Requirement already satisfied: urllib3&lt;3,&gt;=1.21.1 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from requests&lt;3,&gt;=2.21.0-&gt;tensorflow) (2.5.0)
+Requirement already satisfied: certifi&gt;=2017.4.17 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from requests&lt;3,&gt;=2.21.0-&gt;tensorflow) (2025.8.3)
+Requirement already satisfied: scipy&gt;=1.8.0 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from scikit-learn) (1.16.2)
+Requirement already satisfied: joblib&gt;=1.2.0 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from scikit-learn) (1.5.2)
+Requirement already satisfied: threadpoolctl&gt;=3.1.0 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from scikit-learn) (3.6.0)
+Requirement already satisfied: python-dateutil&gt;=2.8.2 in /Users/matygueye/Library/Python/3.13/lib/python/site-packages (from pandas) (2.9.0.post0)
+Requirement already satisfied: pytz&gt;=2020.1 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from pandas) (2025.2)
+Requirement already satisfied: tzdata&gt;=2022.7 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from pandas) (2025.2)
+Requirement already satisfied: wheel&lt;1.0,&gt;=0.23.0 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from astunparse&gt;=1.6.0-&gt;tensorflow) (0.46.3)
+Requirement already satisfied: rich in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from keras&gt;=3.12.0-&gt;tensorflow) (14.3.3)
+Requirement already satisfied: namex in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from keras&gt;=3.12.0-&gt;tensorflow) (0.1.0)
+Requirement already satisfied: optree in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from keras&gt;=3.12.0-&gt;tensorflow) (0.19.0)
+Requirement already satisfied: markdown-it-py&gt;=2.2.0 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from rich-&gt;keras&gt;=3.12.0-&gt;tensorflow) (4.0.0)
+Requirement already satisfied: pygments&lt;3.0.0,&gt;=2.13.0 in /Users/matygueye/Library/Python/3.13/lib/python/site-packages (from rich-&gt;keras&gt;=3.12.0-&gt;tensorflow) (2.19.1)
+Requirement already satisfied: mdurl~=0.1 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from markdown-it-py&gt;=2.2.0-&gt;rich-&gt;keras&gt;=3.12.0-&gt;tensorflow) (0.1.2)
+
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m A new release of pip is available: [0m[31;49m26.0.1[0m[39;49m -&gt; [0m[32;49m26.1[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m To update, run: [0m[32;49mpip install --upgrade pip[0m</div>
+<div class="mc"><h3>Installation dans un environnement virtuel </h3>
+<pre><code>&lt;h1&gt;Créer un environnement virtuel&lt;/h1&gt;
+python -m venv mon_env
+<p>&lt;h1&gt;Activer l&#x27;environnement (Windows)&lt;/h1&gt; mon_env\Scripts\activate</p>
+<p>&lt;h1&gt;Activer l&#x27;environnement (Mac / Linux)&lt;/h1&gt; source mon_env/bin/activate</p>
+<p>&lt;h1&gt;Installer les dépendances&lt;/h1&gt; pip install tensorflow mlflow scikit-learn pandas numpy matplotlib </code></pre></p>
+<blockquote><strong>Note</strong> : Si l'on travaille sur GPU (carte graphique NVIDIA), on installe <code>tensorflow-gpu</code> à la place pour des entraînements beaucoup plus rapides.</blockquote></div>
+<div class="mc"><hr>
+<h2>4. Comment vérifier que Keras est bien installé</h2></div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"kw"</span>>import</span> tensorflow <span class=<span class="st">"kw"</span>>as</span> tf
+<span class=<span class="st">"kw"</span>>from</span> tensorflow <span class=<span class="st">"kw"</span>>import</span> keras
+
+<span class=<span class="st">"cm"</span>># Afficher les versions</span>
+<span class=<span class="st">"kw"</span>>print</span>(&quot;Version TensorFlow :&quot;, tf.__version__)
+<span class=<span class="st">"kw"</span>>print</span>(&quot;Version Keras      :&quot;, keras.__version__)</pre></div>
+<div class="ot">Version TensorFlow : 2.21.0
+Version Keras      : 3.14.0</div>
+<div class="mc"><hr>
+<h2>5. Qu'est-ce qu'un réseau de neurones ?</h2>
+<h3>L'inspiration biologique</h3>
+<p>Un réseau de neurones artificiel s'inspire du <strong>cerveau humain</strong>. Le cerveau est composé de milliards de <strong>neurones</strong> connectés entre eux. Chaque neurone reçoit des signaux, les traite, et transmet un signal en sortie.</p>
+<h3>Structure d'un réseau de neurones</h3>
+<p>Un réseau de neurones est organisé en <strong>couches (layers)</strong> :</p>
+<pre><code>      ENTRÉES           COUCHES CACHÉES         SORTIE
+  ┌───────────┐      ┌───────────────────┐   ┌─────────┐
+  │  Age      │ ───► │                   │   │         │
+  │  Véhicule │ ───► │  Neurones cachés  │──►│  Prime  │
+  │  Km/an    │ ───► │                   │   │         │
+  └───────────┘      └───────────────────┘   └─────────┘
+   Couche d&#x27;entrée     Couches cachées       Couche de sortie
+</code></pre>
+<table><tr><th>Couche</th><th>Rôle</th></tr><tr><td><strong>Couche d'entrée</strong></td><td>Reçoit les données brutes (variables du client)</td></tr><tr><td><strong>Couches cachées</strong></td><td>Apprend les relations complexes entre les variables</td></tr><tr><td><strong>Couche de sortie</strong></td><td>Produit la prédiction finale (la prime estimée)</td></tr></table>
+<h3>Comment un neurone apprend-il ?</h3>
+<p>Chaque connexion entre neurones a un <strong>poids</strong> (un nombre). Pendant l'entraînement, le modèle ajuste ces poids automatiquement pour que ses prédictions se rapprochent de la réalité.</p>
+<blockquote> Analogie : imagine que tu apprends à estimer le prix d'une voiture. Au début tu te trompes beaucoup. Après chaque erreur, tu ajustes ton jugement. C'est exactement ce que fait le réseau.</blockquote>
+<hr></div>
+<div class="mc"><hr>
+<h2>6. Comment construire un réseau de neurones avec Keras ?</h2>
+<h3>Étape 1 — Préparer les données</h3>
+<p>On crée un petit dataset fictif d'assurance auto avec 4 variables : <ul><li><code>age</code> : âge du conducteur</li> <li><code>km_annuel</code> : kilomètres parcourus par an</li> <li><code>puissance</code> : puissance du véhicule (ch)</li> <li><code>anciennete</code> : années de permis</li> </ul> Et une cible : <code>prime</code> (la prime annuelle en euros que le modèle devra prédire).</p></div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"kw"</span>>import</span> pandas <span class=<span class="st">"kw"</span>>as</span> pd
+<span class=<span class="st">"kw"</span>>import</span> numpy <span class=<span class="st">"kw"</span>>as</span> np
+<span class=<span class="st">"kw"</span>>from</span> sklearn.model_selection <span class=<span class="st">"kw"</span>>import</span> train_test_split
+
+<span class=<span class="st">"cm"</span>># Création d&#x27;un dataset <span class="fn">fictif</span>(<span class="nb">1000</span> assurés)</span>
+np.random.<span class="fn">seed</span>(<span class="nb">42</span>)
+n = <span class="nb">1000</span>
+
+df = pd.DataFrame({
+    &<span class=<span class="st">"cm"</span>>#x27;age&#x27;:        np.random.<span class="fn">randint</span>(<span class="nb">18</span>, <span class="nb">75</span>, n),</span>
+    &<span class=<span class="st">"cm"</span>>#x27;km_annuel&#x27;:  np.random.<span class="fn">randint</span>(<span class="nb">5000</span>, <span class="nb">50000</span>, n),</span>
+    &<span class=<span class="st">"cm"</span>>#x27;puissance&#x27;:  np.random.<span class="fn">randint</span>(<span class="nb">60</span>, <span class="nb">300</span>, n),</span>
+    &<span class=<span class="st">"cm"</span>>#x27;anciennete&#x27;: np.random.<span class="fn">randint</span>(<span class="nb">0</span>, <span class="nb">50</span>, n),</span>
+})
+
+<span class=<span class="st">"cm"</span>># Prime simulée</span>
+df[&<span class=<span class="st">"cm"</span>>#x27;prime&#x27;] = (</span>
+    <span class="nb">200</span>
+    + df[&<span class=<span class="st">"cm"</span>>#x27;age&#x27;] * <span class="nb">2</span></span>
+    + df[&<span class=<span class="st">"cm"</span>>#x27;km_annuel&#x27;] * <span class="nb">0.003</span></span>
+    + df[&<span class=<span class="st">"cm"</span>>#x27;puissance&#x27;] * <span class="nb">1.5</span></span>
+    - df[&<span class=<span class="st">"cm"</span>>#x27;anciennete&#x27;] * <span class="nb">3</span></span>
+    + np.random.<span class="fn">normal</span>(<span class="nb">0</span>, <span class="nb">50</span>, n)
+)
+
+<span class=<span class="st">"kw"</span>>print</span>(f&quot;Dataset créé : {<span class="fn">len</span>(df)} assurés&quot;)
+df.<span class="fn">head</span>()</pre></div>
+<div class="ot">Dataset créé : 1000 assurés</div>
+<div class="ot">age  km_annuel  puissance  anciennete       prime
+0   56      19388        206          12  672.841836
+1   69      10569        114          20  333.687568
+2   46       9300        297           7  777.195039
+3   32      44037        159          45  509.347810
+4   60      41586        232          39  674.822562</div>
+<div class="mc"><h3>Étape 2 — Séparer X et y, puis train / test</h3>
+<ul><li><strong>X</strong> = les variables qu'on donne au modèle (âge, km, etc.)</li>
+<li><strong>y</strong> = ce qu'on veut prédire (la prime)</li>
+</ul>
+On coupe les données en deux groupes :
+<ul><li><strong>Train (80%)</strong> : le modèle apprend dessus</li>
+<li><strong>Test (20%)</strong> : on vérifie que le modèle marche sur des données qu'il n'a jamais vues</li></ul></div>
+<div class="cc"><pre class="cb">X = df[[&<span class=<span class="st">"cm"</span>>#x27;age&#x27;, &#x27;km_annuel&#x27;, &#x27;puissance&#x27;, &#x27;anciennete&#x27;]]</span>
+y = df[&<span class=<span class="st">"cm"</span>>#x27;prime&#x27;]</span>
+
+X_train, X_test, y_train, y_test = <span class="fn">train_test_split</span>(
+    X, y, test_size=<span class="nb">0.2</span>, random_state=<span class="nb">42</span>
+)
+
+<span class=<span class="st">"kw"</span>>print</span>(f&quot;Train : {<span class="fn">len</span>(X_train)} assurés&quot;)
+<span class=<span class="st">"kw"</span>>print</span>(f&quot;Test  : {<span class="fn">len</span>(X_test)} assurés&quot;)</pre></div>
+<div class="ot">Train : 800 assurés
+Test  : 200 assurés</div>
+<div class="mc"><h3>Étape 3 — Construire le modèle</h3>
+<p>Un réseau de neurones dans Keras, c'est une pile de couches (<code>Sequential</code>).   Chaque couche <code>Dense</code> fait une transformation mathématique sur les données.</p>
+<pre><code>Entrées (4 variables)
+      ↓
+ Dense(16)   ← couche cachée : détecte des patterns
+      ↓
+ Dense(1)    ← couche de sortie : produit la prime prédite
+</code></pre>
+<p><strong><code>relu</code></strong> est la fonction d'activation — elle permet au modèle de capturer des relations non-linéaires (en gros : des patterns complexes).   <strong><code>linear</code></strong> en sortie signifie qu'on prédit une valeur continue (un montant en €).</p></div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"kw"</span>>from</span> tensorflow <span class=<span class="st">"kw"</span>>import</span> keras
+<span class=<span class="st">"kw"</span>>from</span> tensorflow.keras <span class=<span class="st">"kw"</span>>import</span> layers
+
+model = keras.Sequential([
+    layers.Input(shape=(<span class="nb">4</span>,)),           <span class=<span class="st">"cm"</span>># <span class="nb">4</span> variables en entrée</span>
+    layers.Dense(<span class="nb">16</span>, activation=&<span class=<span class="st">"cm"</span>>#x27;relu&#x27;),# couche cachée</span>
+    layers.Dense(<span class="nb">1</span>)                     <span class=<span class="st">"cm"</span>># sortie : la prime prédite</span>
+])
+
+model.<span class="fn">compile</span>(
+    optimizer=&<span class=<span class="st">"cm"</span>>#x27;adam&#x27;,  # algorithme qui ajuste les poids automatiquement</span>
+    loss=&<span class=<span class="st">"cm"</span>>#x27;mse&#x27;,        # mesure l&#x27;erreur </span>
+    metrics=[&<span class=<span class="st">"cm"</span>>#x27;mae&#x27;]    # affiche l&#x27;erreur en euros pendant l&#x27;entraînement</span>
+)
+
+model.<span class="fn">summary</span>()</pre></div>
+<div class="ot">[1mModel: &quot;sequential&quot;[0m</div>
+<div class="ot">┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃[1m [0m[1mLayer (type)                   [0m[1m [0m┃[1m [0m[1mOutput Shape          [0m[1m [0m┃[1m [0m[1m      Param #[0m[1m [0m┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense ([38;5;33mDense[0m)                   │ ([38;5;45mNone[0m, [38;5;34m16[0m)             │            [38;5;34m80[0m │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_1 ([38;5;33mDense[0m)                 │ ([38;5;45mNone[0m, [38;5;34m1[0m)              │            [38;5;34m17[0m │
+└─────────────────────────────────┴────────────────────────┴───────────────┘</div>
+<div class="ot">[1m Total params: [0m[38;5;34m97[0m (388.00 B)</div>
+<div class="ot">[1m Trainable params: [0m[38;5;34m97[0m (388.00 B)</div>
+<div class="ot">[1m Non-trainable params: [0m[38;5;34m0[0m (0.00 B)</div>
+<div class="mc"><h3>Étape 4 — Entraîner le modèle</h3>
+<p><code>model.fit()</code> lance l'entraînement. Le modèle va passer 10 fois sur toutes les données d'entraînement (10 <code>epochs</code>) et ajuster ses paramètres à chaque fois pour réduire l'erreur.</p>
+<p>Tu verras l'erreur diminuer au fil des epochs : c'est le modèle qui apprend.</p></div>
+<div class="cc"><pre class="cb">model.<span class="fn">fit</span>(
+    X_train, y_train,
+    epochs=<span class="nb">10</span>,   <span class=<span class="st">"cm"</span>># <span class="nb">10</span> passages sur les données — suffisant pour voir que ça apprend</span>
+    verbose=<span class="nb">1</span>
+)
+
+<span class=<span class="st">"kw"</span>>print</span>(&quot;\n✅ Entraînement terminé !&quot;)</pre></div>
+<div class="ot">Epoch 1/10
+[1m25/25[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m1s[0m 4ms/step - loss: 186806.3594 - mae: 341.1735 
+Epoch 2/10
+[1m25/25[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 1ms/step - loss: 56259.6211 - mae: 195.3881 
+Epoch 3/10
+[1m25/25[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 3ms/step - loss: 46777.9648 - mae: 177.9860
+Epoch 4/10
+[1m25/25[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 2ms/step - loss: 44805.3398 - mae: 172.9601 
+Epoch 5/10
+[1m25/25[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 1ms/step - loss: 43449.9609 - mae: 170.7092 
+Epoch 6/10
+[1m25/25[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 618us/step - loss: 41923.1133 - mae: 167.8309
+Epoch 7/10
+[1m25/25[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 596us/step - loss: 40539.0273 - mae: 164.5831
+Epoch 8/10
+[1m25/25[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 2ms/step - loss: 38800.2266 - mae: 162.0396
+Epoch 9/10
+[1m25/25[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 904us/step - loss: 36324.6836 - mae: 156.0051
+Epoch 10/10
+[1m25/25[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 652us/step - loss: 34995.8867 - mae: 153.2493
+
+✅ Entraînement terminé !</div>
+<div class="mc"><h3>Étape 5 — Faire une prédiction </h3>
+<p>On teste le modèle sur les données de test (qu'il n'a jamais vues).</p></div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"cm"</span>># Prédictions sur les <span class="nb">5</span> premiers assurés du test</span>
+predictions = model.<span class="fn">predict</span>(X_test[:<span class="nb">5</span>]).<span class="fn">flatten</span>()
+vraies_primes = y_test.values[:<span class="nb">5</span>]
+
+<span class=<span class="st">"kw"</span>>print</span>(&quot;\nComparaison prédiction / réalité :&quot;)
+<span class=<span class="st">"kw"</span>>for</span> i, (pred, reel) <span class=<span class="st">"kw"</span>>in</span> <span class="fn">enumerate</span>(<span class="fn">zip</span>(predictions, vraies_primes)):
+    <span class=<span class="st">"kw"</span>>print</span>(f&quot;  Assuré {i+<span class="nb">1</span>} → prédit : {pred:.0f} €  |  réel : {reel:.0f} €&quot;)</pre></div>
+<div class="ot">[1m1/1[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 24ms/step
+
+Comparaison prédiction / réalité :
+  Assuré 1 → prédit : 216 €  |  réel : 360 €
+  Assuré 2 → prédit : 498 €  |  réel : 515 €
+  Assuré 3 → prédit : 249 €  |  réel : 416 €
+  Assuré 4 → prédit : 524 €  |  réel : 740 €
+  Assuré 5 → prédit : 680 €  |  réel : 700 €</div>
+<div class="mc"><hr>
+<h2>✅ Ce que tu viens de faire</h2>
+<table><tr><th>Étape</th><th>Ce qu'on a fait</th></tr><tr><td>1</td><td>Chargé un dataset de 1000 assurés</td></tr><tr><td>2</td><td>Séparé les données en train / test</td></tr><tr><td>3</td><td>Construit un réseau de neurones avec Keras</td></tr><tr><td>4</td><td>Entraîné le modèle en 10 lignes de code</td></tr><tr><td>5</td><td>Faire les prédictions en euros</td></tr></table>
+<blockquote>Tu fais déjà du machine learning.</blockquote>
+<hr>
+<p><strong>La suite — Niveau 2 :</strong> on va améliorer ça, en integrant les notions de dropout, de surapprentissage, d'évaluation etc</p></div>
+  <div class="nb2">
+    <button class="btn" disabled>Précédent</button>
+    <span class="pg">1 / 3</span>
+    <button class="btn pri" onclick="show(2)">Niveau 2 &rarr;</button>
+  </div>
+</div>
+<div id="p2" class="pane">
+  <div class="recap">
+    <span class="rl">Recap</span>
+    Au Niveau 1, nous avons installé Keras, compris ce qu'est un réseau de neurones
+    et construit un premier modèle sur un dataset synthétique de 800 assurés.
+    Nous avons obtenu une MAE de 153 euros — un point de départ volontairement brut.
+    Dans la section suivante, nous introduisons le Dropout pour éviter le surapprentissage,
+    la BatchNormalization pour stabiliser la convergence,
+    et des callbacks qui pilotent l'entraînement automatiquement.
+  </div>
+  <div class="lh lh2">
+    <div class="lt lt2">Niveau 2 · Intermédiaire</div>
+    <h2>MLP robuste : prétraitement, régularisation et callbacks</h2>
+    <p>Auteurs : Massile Badaro · Hawa Diallo · Koami Bernardin Zante &nbsp;·&nbsp; Source : wp4_tutoriel_niveau2.ipynb</p>
+  </div>
+  <div class="mc"><h1> WP4 — Mini Tutoriel Keras · Niveau 2 — Intermédiaire</h1>
+<strong>Responsables : Bernardin Zante & Hawa</strong>
+<hr>
+<h2> Objectif</h2>
+<table><tr><th>Section</th><th>Contenu</th></tr><tr><td><strong>2.1</strong></td><td>Imports & reproductibilité</td></tr><tr><td><strong>2.2</strong></td><td>Preprocessing pipeline</td></tr><tr><td><strong>2.3</strong></td><td>One-hot encoding</td></tr><tr><td><strong>2.4</strong></td><td>Architecture MLP améliorée</td></tr><tr><td><strong>2.5</strong></td><td>Callbacks</td></tr><tr><td><strong>2.6</strong></td><td>Entraînement & historique</td></tr><tr><td><strong>2.7</strong></td><td>Métriques & matrice de confusion</td></tr><tr><td><strong>2.8</strong></td><td>Comparaison de deux architectures</td></tr></table></div>
+<div class="mc"><h2>2.1 Imports & reproductibilité</h2></div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"kw"</span>>import</span> warnings
+warnings.<span class="fn">filterwarnings</span>(&<span class=<span class="st">"cm"</span>>#x27;ignore&#x27;)</span>
+<span class=<span class="st">"kw"</span>>import</span> numpy <span class=<span class="st">"kw"</span>>as</span> np
+<span class=<span class="st">"kw"</span>>import</span> matplotlib.pyplot <span class=<span class="st">"kw"</span>>as</span> plt
+<span class=<span class="st">"kw"</span>>import</span> seaborn <span class=<span class="st">"kw"</span>>as</span> sns
+<span class=<span class="st">"kw"</span>>import</span> time
+<span class=<span class="st">"kw"</span>>import</span> tensorflow <span class=<span class="st">"kw"</span>>as</span> tf
+<span class=<span class="st">"kw"</span>>from</span> tensorflow <span class=<span class="st">"kw"</span>>import</span> keras
+<span class=<span class="st">"kw"</span>>from</span> tensorflow.keras <span class=<span class="st">"kw"</span>>import</span> layers, models
+<span class=<span class="st">"kw"</span>>from</span> tensorflow.keras.utils <span class=<span class="st">"kw"</span>>import</span> to_categorical
+<span class=<span class="st">"kw"</span>>from</span> sklearn.metrics <span class=<span class="st">"kw"</span>>import</span> confusion_matrix, classification_report
+
+SEED = <span class="nb">42</span>
+np.random.<span class="fn">seed</span>(SEED)
+tf.random.<span class="fn">set_seed</span>(SEED)
+<span class=<span class="st">"kw"</span>>print</span>(f&<span class=<span class="st">"cm"</span>>#x27;TensorFlow : {tf.__version__}&#x27;)</span>
+<span class=<span class="st">"kw"</span>>print</span>(f&<span class=<span class="st">"cm"</span>>#x27;Keras      : {keras.__version__}&#x27;)</span>
+</pre></div>
+<div class="mc"><h2>2.2 Preprocessing pipeline</h2>
+<p>Fonction <code>preprocess()</code> réutilisable pour normalisation, reshape et one-hot encoding.</p></div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"kw"</span>>def</span> <span class="fn">preprocess</span>(X_raw, y_raw, mode=&<span class=<span class="st">"cm"</span>>#x27;mlp&#x27;):</span>
+    X = X_raw.<span class="fn">astype</span>(&<span class=<span class="st">"cm"</span>>#x27;float32&#x27;) / <span class="nb">255.0</span></span>
+    <span class=<span class="st">"kw"</span>>if</span> mode == &<span class=<span class="st">"cm"</span>>#x27;mlp&#x27;:</span>
+        X = X.<span class="fn">reshape</span>(-<span class="nb">1</span>, <span class="nb">784</span>)
+    <span class=<span class="st">"kw"</span>>elif</span> mode == &<span class=<span class="st">"cm"</span>>#x27;cnn&#x27;:</span>
+        X = X.<span class="fn">reshape</span>(-<span class="nb">1</span>, <span class="nb">28</span>, <span class="nb">28</span>, <span class="nb">1</span>)
+    <span class=<span class="st">"kw"</span>>else</span>:
+        <span class=<span class="st">"kw"</span>>raise</span> ValueError(f&<span class=<span class="st">"cm"</span>>#x27;mode inconnu : {mode!r}&#x27;)</span>
+    y = <span class="fn">to_categorical</span>(y_raw, num_classes=<span class="nb">10</span>)
+    <span class=<span class="st">"kw"</span>>return</span> X, <span class="fn">y</span>(X_train_raw, y_train), (X_test_raw, y_test) = keras.datasets.mnist.<span class="fn">load_data</span>()
+X_train_mlp, y_train_ohe = <span class="fn">preprocess</span>(X_train_raw, y_train, mode=&<span class=<span class="st">"cm"</span>>#x27;mlp&#x27;)</span>
+X_test_mlp,  y_test_ohe  = <span class="fn">preprocess</span>(X_test_raw,  y_test,  mode=&<span class=<span class="st">"cm"</span>>#x27;mlp&#x27;)</span>
+<span class=<span class="st">"kw"</span>>print</span>(f&<span class=<span class="st">"cm"</span>>#x27;X_train : {X_train_mlp.shape}  |  y_train_ohe : {y_train_ohe.shape}&#x27;)</span>
+</pre></div>
+<div class="mc"><h2>2.3 One-hot encoding — explication</h2>
+<pre><code>Label 3  →  [1]
+Label 7  →  [1]
+</code></pre></div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"kw"</span>>for</span> i <span class=<span class="st">"kw"</span>>in</span> <span class="fn">range</span>(<span class="nb">5</span>):
+    <span class=<span class="st">"kw"</span>>print</span>(f&<span class=<span class="st">"cm"</span>>#x27;  {y_train[i]}  →  {y_train_ohe[i].<span class="fn">astype</span>(int)}&#x27;)</span>
+</pre></div>
+<div class="mc"><h2>2.4 Architecture MLP améliorée</h2>
+<table><tr><th>Technique</th><th>Rôle</th></tr><tr><td><strong>Dropout(p)</strong></td><td>Désactive p% des neurones → réduit l'overfitting</td></tr><tr><td><strong>BatchNormalization</strong></td><td>Normalise les activations → stabilise la convergence</td></tr></table></div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"kw"</span>>def</span> <span class="fn">build_mlp</span>(dropout_rate=<span class="nb">0.3</span>, use_batchnorm=<span class=<span class="st">"kw"</span>>True</span>):
+    model = models.Sequential(name=&<span class=<span class="st">"cm"</span>>#x27;MLP_intermediaire&#x27;)</span>
+    model.<span class="fn">add</span>(layers.Input(shape=(<span class="nb">784</span>,)))
+    <span class=<span class="st">"kw"</span>>for</span> units <span class=<span class="st">"kw"</span>>in</span> [<span class="nb">256</span>, <span class="nb">128</span>]:
+        model.<span class="fn">add</span>(layers.Dense(units, activation=&<span class=<span class="st">"cm"</span>>#x27;relu&#x27;))</span>
+        <span class=<span class="st">"kw"</span>>if</span> use_batchnorm:
+            model.<span class="fn">add</span>(layers.BatchNormalization())
+        model.<span class="fn">add</span>(layers.Dropout(dropout_rate))
+    model.<span class="fn">add</span>(layers.Dense(<span class="nb">10</span>, activation=&<span class=<span class="st">"cm"</span>>#x27;softmax&#x27;))</span>
+    model.<span class="fn">compile</span>(optimizer=&<span class=<span class="st">"cm"</span>>#x27;adam&#x27;, loss=&#x27;categorical_crossentropy&#x27;, metrics=[&#x27;accuracy&#x27;])</span>
+    <span class=<span class="st">"kw"</span>>return</span> model
+
+model = <span class="fn">build_mlp</span>(dropout_rate=<span class="nb">0.3</span>, use_batchnorm=<span class=<span class="st">"kw"</span>>True</span>)
+model.<span class="fn">summary</span>()
+</pre></div>
+<div class="mc"><h2>2.5 Callbacks</h2>
+<table><tr><th>Callback</th><th>Rôle</th></tr><tr><td><code>EarlyStopping</code></td><td>Stoppe si <code>val_loss</code> ne s'améliore plus depuis N époques</td></tr><tr><td><code>ReduceLROnPlateau</code></td><td>Divise le LR si <code>val_loss</code> stagne</td></tr><tr><td><code>ModelCheckpoint</code></td><td>Sauvegarde le meilleur modèle</td></tr></table></div>
+<div class="cc"><pre class="cb">callbacks = [
+    keras.callbacks.EarlyStopping(monitor=&<span class=<span class="st">"cm"</span>>#x27;val_loss&#x27;, patience=<span class="nb">5</span>, restore_best_weights=<span class=<span class="st">"kw"</span>>True</span>, verbose=<span class="nb">1</span>),</span>
+    keras.callbacks.ReduceLROnPlateau(monitor=&<span class=<span class="st">"cm"</span>>#x27;val_loss&#x27;, factor=<span class="nb">0.5</span>, patience=<span class="nb">3</span>, min_lr=<span class="nb">1e-6</span>, verbose=<span class="nb">1</span>),</span>
+    keras.callbacks.ModelCheckpoint(filepath=&<span class=<span class="st">"cm"</span>>#x27;best_mlp.keras&#x27;, monitor=&#x27;val_loss&#x27;, save_best_only=<span class=<span class="st">"kw"</span>>True</span>, verbose=<span class="nb">0</span>),</span>
+]
+<span class=<span class="st">"kw"</span>>print</span>(&<span class=<span class="st">"cm"</span>>#x27;Callbacks :&#x27;, [cb.__class__.__name__ <span class=<span class="st">"kw"</span>>for</span> cb <span class=<span class="st">"kw"</span>>in</span> callbacks])</span>
+</pre></div>
+<div class="mc"><h2>2.6 Entraînement & visualisation de l'historique</h2></div>
+<div class="cc"><pre class="cb">t0 = time.<span class="fn">time</span>()
+history = model.<span class="fn">fit</span>(X_train_mlp, y_train_ohe, epochs=<span class="nb">50</span>, batch_size=<span class="nb">128</span>,
+                    validation_split=<span class="nb">0.1</span>, callbacks=callbacks, verbose=<span class="nb">1</span>)
+<span class=<span class="st">"kw"</span>>print</span>(f&<span class=<span class="st">"cm"</span>>#x27;\n⏱️  Temps : {time.<span class="fn">time</span>()-t0:.1f}s | Époques : {<span class="fn">len</span>(history.history[&quot;loss&quot;])}&#x27;)</span>
+</pre></div>
+<div class="cc"><pre class="cb">fig, (ax1, ax2) = plt.<span class="fn">subplots</span>(<span class="nb">1</span>, <span class="nb">2</span>, figsize=(<span class="nb">13</span>, <span class="nb">4</span>))
+fig.<span class="fn">suptitle</span>(&quot;Historique — MLP intermédiaire&quot;, fontsize=<span class="nb">13</span>, fontweight=&<span class=<span class="st">"cm"</span>>#x27;bold&#x27;)</span>
+ep = <span class="fn">range</span>(<span class="nb">1</span>, <span class="fn">len</span>(history.history[&<span class=<span class="st">"cm"</span>>#x27;loss&#x27;]) + <span class="nb">1</span>)</span>
+ax1.<span class="fn">plot</span>(ep, history.history[&<span class=<span class="st">"cm"</span>>#x27;loss&#x27;],     label=&#x27;Train&#x27;, lw=<span class="nb">2</span>)</span>
+ax1.<span class="fn">plot</span>(ep, history.history[&<span class=<span class="st">"cm"</span>>#x27;val_loss&#x27;], label=&#x27;Val&#x27;,   lw=<span class="nb">2</span>, ls=&#x27;--&#x27;)</span>
+ax1.<span class="fn">set</span>(xlabel=&<span class=<span class="st">"cm"</span>>#x27;Époque&#x27;, ylabel=&#x27;Loss&#x27;, title=&#x27;Perte&#x27;); ax1.<span class="fn">legend</span>(); ax1.<span class="fn">grid</span>(alpha=<span class="nb">0.3</span>)</span>
+ax2.<span class="fn">plot</span>(ep, history.history[&<span class=<span class="st">"cm"</span>>#x27;accuracy&#x27;],     label=&#x27;Train&#x27;, lw=<span class="nb">2</span>)</span>
+ax2.<span class="fn">plot</span>(ep, history.history[&<span class=<span class="st">"cm"</span>>#x27;val_accuracy&#x27;], label=&#x27;Val&#x27;,   lw=<span class="nb">2</span>, ls=&#x27;--&#x27;)</span>
+ax2.<span class="fn">set</span>(xlabel=&<span class=<span class="st">"cm"</span>>#x27;Époque&#x27;, ylabel=&#x27;Accuracy&#x27;, title=&#x27;Précision&#x27;); ax2.<span class="fn">legend</span>(); ax2.<span class="fn">grid</span>(alpha=<span class="nb">0.3</span>)</span>
+plt.<span class="fn">tight_layout</span>(); plt.<span class="fn">show</span>()
+loss_t, acc_t = model.<span class="fn">evaluate</span>(X_test_mlp, y_test_ohe, verbose=<span class="nb">0</span>)
+<span class=<span class="st">"kw"</span>>print</span>(f&<span class=<span class="st">"cm"</span>>#x27;📊 Test — Loss: {loss_t:.4f}  |  Accuracy: {acc_t*<span class="nb">100</span>:.2f}%&#x27;)</span>
+</pre></div>
+<div class="mc"><h2>2.7 Métriques avancées & matrice de confusion</h2></div>
+<div class="cc"><pre class="cb">y_pred = model.<span class="fn">predict</span>(X_test_mlp, verbose=<span class="nb">0</span>).<span class="fn">argmax</span>(axis=<span class="nb">1</span>)
+<span class=<span class="st">"kw"</span>>print</span>(<span class="fn">classification_report</span>(y_test, y_pred, target_names=[<span class="fn">str</span>(i) <span class=<span class="st">"kw"</span>>for</span> i <span class=<span class="st">"kw"</span>>in</span> <span class="fn">range</span>(<span class="nb">10</span>)]))
+cm = <span class="fn">confusion_matrix</span>(y_test, y_pred)
+fig, ax = plt.<span class="fn">subplots</span>(figsize=(<span class="nb">8</span>, <span class="nb">6</span>))
+sns.<span class="fn">heatmap</span>(cm, annot=<span class=<span class="st">"kw"</span>>True</span>, fmt=&<span class=<span class="st">"cm"</span>>#x27;d&#x27;, cmap=&#x27;Blues&#x27;, ax=ax, xticklabels=<span class="fn">range</span>(<span class="nb">10</span>), yticklabels=<span class="fn">range</span>(<span class="nb">10</span>))</span>
+ax.<span class="fn">set</span>(xlabel=&<span class=<span class="st">"cm"</span>>#x27;Classe prédite&#x27;, ylabel=&#x27;Classe réelle&#x27;, title=&#x27;Matrice de confusion&#x27;)</span>
+plt.<span class="fn">tight_layout</span>(); plt.<span class="fn">show</span>()
+</pre></div>
+<div class="mc"><h2>2.8 Comparaison de deux architectures</h2>
+<ul><li><strong>Config A</strong> : Dropout + BatchNormalization</li>
+<li><strong>Config B</strong> : Dropout seul</li>
+</ul></div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"kw"</span>>import</span> pandas <span class=<span class="st">"kw"</span>>as</span> pd
+model_b = <span class="fn">build_mlp</span>(dropout_rate=<span class="nb">0.3</span>, use_batchnorm=<span class=<span class="st">"kw"</span>>False</span>)
+cb_b = [keras.callbacks.EarlyStopping(monitor=&<span class=<span class="st">"cm"</span>>#x27;val_loss&#x27;, patience=<span class="nb">5</span>, restore_best_weights=<span class=<span class="st">"kw"</span>>True</span>, verbose=<span class="nb">0</span>)]</span>
+history_b = model_b.<span class="fn">fit</span>(X_train_mlp, y_train_ohe, epochs=<span class="nb">50</span>, batch_size=<span class="nb">128</span>,
+                        validation_split=<span class="nb">0.1</span>, callbacks=cb_b, verbose=<span class="nb">0</span>)
+loss_a, acc_a = model.<span class="fn">evaluate</span>(X_test_mlp, y_test_ohe, verbose=<span class="nb">0</span>)
+loss_b, acc_b = model_b.<span class="fn">evaluate</span>(X_test_mlp, y_test_ohe, verbose=<span class="nb">0</span>)
+df = pd.DataFrame({&<span class=<span class="st">"cm"</span>>#x27;Configuration&#x27;: [&#x27;A — Dropout + BatchNorm&#x27;, &#x27;B — Dropout seul&#x27;],</span>
+                   &<span class=<span class="st">"cm"</span>>#x27;Époques&#x27;: [<span class="fn">len</span>(history.history[&#x27;loss&#x27;]), <span class="fn">len</span>(history_b.history[&#x27;loss&#x27;])],</span>
+                   &<span class=<span class="st">"cm"</span>>#x27;Loss test&#x27;: [<span class="fn">round</span>(loss_a,<span class="nb">4</span>), <span class="fn">round</span>(loss_b,<span class="nb">4</span>)],</span>
+                   &<span class=<span class="st">"cm"</span>>#x27;Accuracy test&#x27;: [<span class="fn">round</span>(acc_a,<span class="nb">4</span>), <span class="fn">round</span>(acc_b,<span class="nb">4</span>)]})</span>
+<span class=<span class="st">"kw"</span>>print</span>(df.<span class="fn">to_string</span>(index=<span class=<span class="st">"kw"</span>>False</span>))
+</pre></div>
+<div class="mc"><hr>
+<h2>✅ Résumé Niveau 2</h2>
+<table><tr><th>Bonne pratique</th><th>Implémentation</th></tr><tr><td>Preprocessing encapsulé</td><td><code>preprocess(X, y, mode)</code></td></tr><tr><td>Modèle paramétrable</td><td><code>build_mlp(dropout_rate, use_batchnorm)</code></td></tr><tr><td>Dropout</td><td><code>layers.Dropout(0.3)</code></td></tr><tr><td>BatchNormalization</td><td><code>layers.BatchNormalization()</code></td></tr><tr><td>Callbacks</td><td><code>EarlyStopping</code>, <code>ReduceLROnPlateau</code>, <code>ModelCheckpoint</code></td></tr><tr><td>Métriques complètes</td><td><code>classification_report</code> + matrice de confusion</td></tr></table>
+➡️ <strong>Niveau 3</strong> : CNN, benchmark MLP vs CNN, analyse des erreurs.</div>
+  <div class="nb2">
+    <button class="btn" onclick="show(1)">&larr; Niveau 1</button>
+    <span class="pg">2 / 3</span>
+    <button class="btn pri" onclick="show(3)">Niveau 3 &rarr;</button>
+  </div>
+</div>
+<div id="p3" class="pane">
+  <div class="recap">
+    <span class="rl">Recap</span>
+    Au Niveau 2, nous avons ajouté Dropout, BatchNormalization et callbacks
+    pour atteindre 98 % d'accuracy sur MNIST.
+    Dans la section suivante, nous appliquons l'ensemble de ces acquis
+    au vrai problème de tarification : insurance.csv avec 105 555 contrats réels,
+    métriques actuarielles complètes, comparaison GLM vs réseau de neurones,
+    et interprétabilité SHAP.
+  </div>
+  <div class="lh lh3">
+    <div class="lt lt3">Niveau 3 · Avancé</div>
+    <h2>Tarification par réseaux de neurones en conditions réelles</h2>
+    <p>Auteurs : Assoumana · Cheick Bakayoko · Moupolo &nbsp;·&nbsp; Source : nn_pricing_advanced_tutorial (3).ipynb</p>
+  </div>
+  <div class="mc"><h1>Tarification par Réseaux de Neurones — Tutoriel Avancé (Niveau 3)</h1>
+<strong>Stack :</strong> TensorFlow / Keras · scikit-learn · SHAP  
+<strong>Données :</strong> <code>data/raw/insurance.csv</code>  
+<strong>Modules projet :</strong> <code>preprocess.py</code> · <code>model.py</code> · <code>helpers.py</code> · <code>metrics.py</code>
+<hr>
+<h2>Structure du notebook</h2>
+<table><tr><th>#</th><th>Section</th><th>Contenu</th></tr><tr><td>0</td><td>Setup & imports</td><td>Dépendances, seeds, chemins</td></tr><tr><td>1</td><td>Chargement & EDA</td><td>Distribution de la prime, asymétrie</td></tr><tr><td>2</td><td>Prétraitement</td><td>Pipeline sklearn, split, features métier</td></tr><tr><td>3</td><td>Architecture</td><td>Dense · BatchNorm · Dropout · He init · L2</td></tr><tr><td>4</td><td>Fonctions de perte</td><td>MSE sur log vs MSE direct</td></tr><tr><td>5</td><td>Entraînement</td><td>Les 2 modèles · Adam · EarlyStopping · ReduceLR</td></tr><tr><td>6</td><td>LR Finder</td><td>Test de plage de taux d'apprentissage</td></tr><tr><td>7</td><td>Courbes d'entraînement</td><td>Diagnostic overfitting / underfitting</td></tr><tr><td>8</td><td>Évaluation actuarielle</td><td>RMSE · MAE · R² · MAPE · Gini · Lorenz</td></tr><tr><td>9</td><td>Comparaison M1 vs M2</td><td>log1p vs direct — quelle approche choisir ?</td></tr><tr><td>10</td><td>Interprétabilité SHAP</td><td>DeepExplainer · beeswarm · dependence · waterfall</td></tr><tr><td>11</td><td>Sauvegarde & inférence</td><td>Export <code>.keras</code> · prédiction production</td></tr><tr><td>12</td><td>Limites & gouvernance</td><td>Réglementation · fairness · drift</td></tr></table></div>
+<div class="mc"><h2>0. Setup & imports</h2></div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"cm"</span>># <span class=<span class="st">"kw"</span>>import</span> tensorflow <span class=<span class="st">"kw"</span>>as</span> tf</span>
+<span class=<span class="st">"cm"</span>># <span class=<span class="st">"kw"</span>>print</span>(tf.__version__)</span>
+<span class=<span class="st">"cm"</span>># <span class=<span class="st">"kw"</span>>print</span>(tf.config.<span class="fn">list_physical_devices</span>())</span>
+<span class=<span class="st">"cm"</span>># # Doit afficher : [PhysicalDevice(name=&#x27;/physical_device:CPU:<span class="nb">0</span>&#x27;, ...),</span>
+<span class=<span class="st">"cm"</span>># #                  PhysicalDevice(name=&#x27;/physical_device:GPU:<span class="nb">0</span>&#x27;, ...)]</span></pre></div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"cm"</span>># ── Silence TF logs</span>
+<span class=<span class="st">"kw"</span>>import</span> os, warnings
+os.environ[&quot;TF_CPP_MIN_LOG_LEVEL&quot;] = &quot;<span class="nb">2</span>&quot;
+warnings.<span class="fn">filterwarnings</span>(&quot;ignore&quot;)
+
+<span class=<span class="st">"kw"</span>>import</span> sys
+sys.path.<span class="fn">insert</span>(<span class="nb">0</span>, &quot;..&quot;)
+
+<span class=<span class="st">"kw"</span>>import</span> numpy <span class=<span class="st">"kw"</span>>as</span> np
+<span class=<span class="st">"kw"</span>>import</span> pandas <span class=<span class="st">"kw"</span>>as</span> pd
+<span class=<span class="st">"kw"</span>>import</span> matplotlib.pyplot <span class=<span class="st">"kw"</span>>as</span> plt
+<span class=<span class="st">"kw"</span>>import</span> matplotlib.ticker <span class=<span class="st">"kw"</span>>as</span> mticker
+
+<span class=<span class="st">"kw"</span>>try</span>:
+    <span class=<span class="st">"kw"</span>>import</span> seaborn <span class=<span class="st">"kw"</span>>as</span> sns
+    SNS_OK = <span class=<span class="st">"kw"</span>>True</span>
+<span class=<span class="st">"kw"</span>>except</span> (ImportError, ValueError):
+    SNS_OK = <span class=<span class="st">"kw"</span>>False</span>
+    <span class=<span class="st">"kw"</span>>print</span>(&quot;⚠ seaborn indisponible — heatmap désactivée&quot;)
+
+<span class=<span class="st">"kw"</span>>import</span> tensorflow <span class=<span class="st">"kw"</span>>as</span> tf
+<span class=<span class="st">"kw"</span>>from</span> tensorflow <span class=<span class="st">"kw"</span>>import</span> keras
+<span class=<span class="st">"kw"</span>>from</span> tensorflow.keras <span class=<span class="st">"kw"</span>>import</span> layers, regularizers, backend <span class=<span class="st">"kw"</span>>as</span> K
+
+<span class=<span class="st">"cm"</span>># Forcer l&#x27;utilisation du GPU Metal</span>
+physical_devices = tf.config.<span class="fn">list_physical_devices</span>(&<span class=<span class="st">"cm"</span>>#x27;GPU&#x27;)</span>
+<span class=<span class="st">"kw"</span>>if</span> physical_devices:
+    tf.config.experimental.<span class="fn">set_memory_growth</span>(physical_devices[<span class="nb">0</span>], <span class=<span class="st">"kw"</span>>True</span>)
+    <span class=<span class="st">"kw"</span>>print</span>(f&quot;GPU Metal actif : {physical_devices[<span class="nb">0</span>]}&quot;)
+<span class=<span class="st">"kw"</span>>else</span>:
+    <span class=<span class="st">"kw"</span>>print</span>(&quot;⚠ GPU non détecté — entraînement sur CPU&quot;)
+
+<span class=<span class="st">"kw"</span>>from</span> sklearn.metrics <span class=<span class="st">"kw"</span>>import</span> mean_squared_error, mean_absolute_error, r2_score
+
+<span class=<span class="st">"cm"</span>># ── Modules projet</span>
+<span class=<span class="st">"kw"</span>>from</span> src.preprocessing.preprocess <span class=<span class="st">"kw"</span>>import</span> (
+    load_data, clean_data, engineer_features,
+    get_feature_matrix, build_preprocessor, _to_dense,
+)
+<span class=<span class="st">"kw"</span>>from</span> src.models.model <span class=<span class="st">"kw"</span>>import</span> (
+    build_premium_model, build_premium_direct_model, get_callbacks,
+)
+<span class=<span class="st">"kw"</span>>from</span> src.utils.helpers <span class=<span class="st">"kw"</span>>import</span> predict_real_scale, plot_training_history, save_model
+<span class=<span class="st">"kw"</span>>from</span> src.evaluation.metrics <span class=<span class="st">"kw"</span>>import</span> compute_regression_metrics, print_metrics, plot_predictions
+
+<span class=<span class="st">"cm"</span>># ── Reproductibilité</span>
+SEED = <span class="nb">42</span>
+np.random.<span class="fn">seed</span>(SEED)
+tf.random.<span class="fn">set_seed</span>(SEED)
+
+<span class=<span class="st">"cm"</span>># ── Chemins</span>
+DATA_PATH     = &quot;../data/raw/insurance.csv&quot;
+PROCESSED_DIR = &quot;../data/processed&quot;
+MODELS_DIR    = &quot;../outputs/models&quot;
+PLOTS_DIR     = &quot;../outputs/plots&quot;
+
+<span class=<span class="st">"kw"</span>>for</span> _d <span class=<span class="st">"kw"</span>>in</span> [MODELS_DIR, PLOTS_DIR, PROCESSED_DIR]:
+    os.<span class="fn">makedirs</span>(_d, exist_ok=<span class=<span class="st">"kw"</span>>True</span>)
+
+<span class=<span class="st">"kw"</span>>print</span>(f&quot;TensorFlow  : {tf.__version__}&quot;)
+<span class=<span class="st">"kw"</span>>print</span>(f&quot;Numpy       : {np.__version__}&quot;)
+<span class=<span class="st">"kw"</span>>print</span>(f&quot;GPU dispo   : {<span class="fn">len</span>(tf.config.<span class="fn">list_physical_devices</span>(&<span class=<span class="st">"cm"</span>>#x27;GPU&#x27;)) &gt; <span class="nb">0</span>}&quot;)</span>
+<span class=<span class="st">"kw"</span>>print</span>(&quot;✓ Setup terminé&quot;)
+</pre></div>
+<div class="ot">GPU Metal actif : PhysicalDevice(name=&#x27;/physical_device:GPU:0&#x27;, device_type=&#x27;GPU&#x27;)
+TensorFlow  : 2.16.2
+Numpy       : 1.26.4
+GPU dispo   : True
+✓ Setup terminé</div>
+<div class="mc"><hr>
+<h2>1. Chargement & analyse exploratoire</h2>
+<blockquote><strong>Objectif</strong> : comprendre la distribution de <code>Premium</code> avant toute modélisation.  </blockquote>
+<blockquote>En assurance non-vie, la prime est typiquement très asymétrique à droite.  </blockquote>
+<blockquote>Ce constat justifie les deux approches testées :  </blockquote>
+<blockquote>- <strong>Modèle 1</strong> : prédire <code>log1p(Premium)</code> → sortie linéaire → <code>expm1()</code> pour revenir à l'échelle originale  </blockquote>
+<blockquote>- <strong>Modèle 2</strong> : prédire <code>Premium</code> directement → sortie <code>softplus</code> (garantit la positivité)</blockquote></div>
+<div class="cc"><pre class="cb">df_raw = <span class="fn">load_data</span>(DATA_PATH)
+<span class=<span class="st">"kw"</span>>print</span>(f&quot;Dimensions : {df_raw.shape[<span class="nb">0</span>]:,} lignes × {df_raw.shape[<span class="nb">1</span>]} colonnes&quot;)
+df_raw.<span class="fn">head</span>(<span class="nb">3</span>)
+</pre></div>
+<div class="ot">Dimensions : 105,555 lignes × 30 colonnes</div>
+<div class="ot">ID Date_start_contract Date_last_renewal Date_next_renewal  Date_birth  \
+0   1          05/11/2015        05/11/2015        05/11/2016  15/04/1956   
+1   1          05/11/2015        05/11/2016        05/11/2017  15/04/1956   
+2   1          05/11/2015        05/11/2017        05/11/2018  15/04/1956   
+
+  Date_driving_licence Distribution_channel  Seniority  Policies_in_force  \
+0           20/03/1976                    0          4                  1   
+1           20/03/1976                    0          4                  1   
+2           20/03/1976                    0          4                  2   
+
+   Max_policies  ...  Area  Second_driver Year_matriculation  Power  \
+0             2  ...     0              0               2004     80   
+1             2  ...     0              0               2004     80   
+2             2  ...     0              0               2004     80   
+
+   Cylinder_capacity  Value_vehicle  N_doors  Type_fuel  Length  Weight  
+0                599         7068.0        0          P     NaN     190  
+1                599         7068.0        0          P     NaN     190  
+2                599         7068.0        0          P     NaN     190  
+
+[3 rows x 30 columns]</div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"cm"</span>># ── Statistiques descriptives sur la cible</span>
+s = df_raw[&quot;Premium&quot;].<span class="fn">dropna</span>()
+<span class=<span class="st">"kw"</span>>print</span>(f&quot;{&<span class=<span class="st">"cm"</span>>#x27;─&#x27;*<span class="nb">45</span>}&quot;)</span>
+<span class=<span class="st">"kw"</span>>print</span>(f&quot;  Premium&quot;)
+<span class=<span class="st">"kw"</span>>print</span>(f&quot;  mean  = {s.<span class="fn">mean</span>():.2f}  |  std  = {s.<span class="fn">std</span>():.2f}&quot;)
+<span class=<span class="st">"kw"</span>>print</span>(f&quot;  min   = {s.<span class="fn">min</span>():.2f}  |  p50  = {s.<span class="fn">median</span>():.2f}&quot;)
+<span class=<span class="st">"kw"</span>>print</span>(f&quot;  p95   = {s.<span class="fn">quantile</span>(.<span class="nb">95</span>):.2f}  |  p99  = {s.<span class="fn">quantile</span>(.<span class="nb">99</span>):.2f}  |  max = {s.<span class="fn">max</span>():.2f}&quot;)
+<span class=<span class="st">"kw"</span>>print</span>(f&quot;  skewness  : {s.<span class="fn">skew</span>():.3f}&quot;)
+<span class=<span class="st">"kw"</span>>print</span>(f&quot;  kurtosis  : {s.<span class="fn">kurtosis</span>():.3f}&quot;)
+<span class=<span class="st">"kw"</span>>if</span> <span class="fn">abs</span>(s.<span class="fn">skew</span>()) &gt; <span class="nb">1.5</span>:
+    <span class=<span class="st">"kw"</span>>print</span>(&quot;  ⚠  Forte asymétrie → log1p recommandé (Modèle <span class="nb">1</span>)&quot;)
+</pre></div>
+<div class="ot">─────────────────────────────────────────────
+  Premium
+  mean  = 315.89  |  std  = 140.93
+  min   = 40.14  |  p50  = 292.28
+  p95   = 569.59  |  p99  = 820.39  |  max = 2993.34
+  skewness  : 2.218
+  kurtosis  : 13.002
+  ⚠  Forte asymétrie → log1p recommandé (Modèle 1)</div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"cm"</span>># ── Distribution : brut vs log1p</span>
+fig, axes = plt.<span class="fn">subplots</span>(<span class="nb">1</span>, <span class="nb">2</span>, figsize=(<span class="nb">13</span>, <span class="nb">4</span>))
+
+axes[<span class="nb">0</span>].<span class="fn">hist</span>(s.<span class="fn">clip</span>(upper=s.<span class="fn">quantile</span>(<span class="nb">0.99</span>)), bins=<span class="nb">60</span>, color=&quot;<span class=<span class="st">"cm"</span>>#4A90D9&quot;, edgecolor=&quot;none&quot;)</span>
+axes[<span class="nb">0</span>].<span class="fn">set_title</span>(&quot;Premium — <span class="fn">brut</span>(clippé p99)&quot;)
+axes[<span class="nb">0</span>].<span class="fn">set_xlabel</span>(&quot;Premium (€)&quot;); axes[<span class="nb">0</span>].<span class="fn">set_ylabel</span>(&quot;Effectif&quot;)
+axes[<span class="nb">0</span>].<span class="fn">grid</span>(<span class=<span class="st">"kw"</span>>True</span>, alpha=<span class="nb">0.3</span>)
+
+axes[<span class="nb">1</span>].<span class="fn">hist</span>(np.<span class="fn">log1p</span>(s), bins=<span class="nb">60</span>, color=&quot;<span class=<span class="st">"cm"</span>>#50C878&quot;, edgecolor=&quot;none&quot;)</span>
+axes[<span class="nb">1</span>].<span class="fn">set_title</span>(&quot;<span class="fn">log1p</span>(Premium) — après transformation&quot;)
+axes[<span class="nb">1</span>].<span class="fn">set_xlabel</span>(&quot;<span class="fn">log1p</span>(Premium)&quot;); axes[<span class="nb">1</span>].<span class="fn">set_ylabel</span>(&quot;Effectif&quot;)
+axes[<span class="nb">1</span>].<span class="fn">grid</span>(<span class=<span class="st">"kw"</span>>True</span>, alpha=<span class="nb">0.3</span>)
+
+fig.<span class="fn">suptitle</span>(&quot;Distribution de la cible — brut vs log1p&quot;, fontsize=<span class="nb">13</span>, fontweight=&quot;bold&quot;)
+plt.<span class="fn">tight_layout</span>()
+plt.<span class="fn">savefig</span>(f&quot;{PLOTS_DIR}/eda_premium.png&quot;, dpi=<span class="nb">150</span>, bbox_inches=&quot;tight&quot;)
+plt.<span class="fn">show</span>()
+<span class=<span class="st">"kw"</span>>print</span>(&quot;→ La transformation log1p rend la distribution quasi-symétrique.&quot;)
+<span class=<span class="st">"kw"</span>>print</span>(&quot;  Le Modèle <span class="nb">1</span> travaille sur cette échelle ; le Modèle <span class="nb">2</span> travaille sur l&<span class=<span class="st">"cm"</span>>#x27;échelle brute.&quot;)</span>
+</pre></div>
+<div class="ot">&lt;Figure size 1300x400 with 2 Axes&gt;</div>
+<div class="ot">→ La transformation log1p rend la distribution quasi-symétrique.
+  Le Modèle 1 travaille sur cette échelle ; le Modèle 2 travaille sur l&#x27;échelle brute.</div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"cm"</span>># ── Corrélations numériques avec la prime</span>
+df_eng = <span class="fn">engineer_features</span>(<span class="fn">clean_data</span>(df_raw))
+num_cols = df_eng.<span class="fn">select_dtypes</span>(include=&quot;number&quot;).columns.<span class="fn">tolist</span>()
+
+<span class=<span class="st">"cm"</span>># Top corrélations avec Premium</span>
+corr_premium = (
+    df_eng[num_cols]
+    .<span class="fn">corr</span>()[&quot;Premium&quot;]
+    .<span class="fn">drop</span>(&quot;Premium&quot;)
+    .<span class="fn">abs</span>()
+    .<span class="fn">sort_values</span>(ascending=<span class=<span class="st">"kw"</span>>False</span>)
+    .<span class="fn">head</span>(<span class="nb">15</span>)
+)
+<span class=<span class="st">"kw"</span>>print</span>(&quot;Top <span class="nb">15</span> corrélations (|r|) avec Premium :&quot;)
+<span class=<span class="st">"kw"</span>>print</span>(corr_premium.<span class="fn">round</span>(<span class="nb">3</span>).<span class="fn">to_string</span>())
+</pre></div>
+<div class="ot">Top 15 corrélations (|r|) avec Premium :
+Power                 0.432
+Value_vehicle         0.415
+N_doors               0.341
+vehicle_age           0.310
+Year_matriculation    0.308
+Weight                0.299
+Type_risk             0.280
+Cylinder_capacity     0.277
+Payment               0.249
+Length                0.196
+R_Claims_history      0.175
+Second_driver         0.143
+N_claims_history      0.117
+age_driver            0.116
+licence_seniority     0.114</div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"cm"</span>># ── Heatmap des corrélations numériques</span>
+fig, ax = plt.<span class="fn">subplots</span>(figsize=(<span class="nb">12</span>, <span class="nb">9</span>))
+corr = df_eng[num_cols].<span class="fn">corr</span>()
+
+<span class=<span class="st">"kw"</span>>if</span> SNS_OK:
+    mask = np.<span class="fn">triu</span>(np.<span class="fn">ones_like</span>(corr, dtype=bool))
+    sns.<span class="fn">heatmap</span>(corr, mask=mask, annot=<span class=<span class="st">"kw"</span>>False</span>, cmap=&quot;coolwarm&quot;, center=<span class="nb">0</span>,
+                linewidths=<span class="nb">0.4</span>, ax=ax)
+<span class=<span class="st">"kw"</span>>else</span>:
+    im = ax.<span class="fn">imshow</span>(corr.values, cmap=&quot;coolwarm&quot;, vmin=-<span class="nb">1</span>, vmax=<span class="nb">1</span>)
+    ax.<span class="fn">set_xticks</span>(<span class="fn">range</span>(<span class="fn">len</span>(num_cols))); ax.<span class="fn">set_xticklabels</span>(num_cols, rotation=<span class="nb">90</span>, fontsize=<span class="nb">7</span>)
+    ax.<span class="fn">set_yticks</span>(<span class="fn">range</span>(<span class="fn">len</span>(num_cols))); ax.<span class="fn">set_yticklabels</span>(num_cols, fontsize=<span class="nb">7</span>)
+    plt.<span class="fn">colorbar</span>(im, ax=ax)
+
+ax.<span class="fn">set_title</span>(&quot;Matrice de corrélation — features numériques&quot;, fontsize=<span class="nb">12</span>)
+plt.<span class="fn">tight_layout</span>()
+plt.<span class="fn">savefig</span>(f&quot;{PLOTS_DIR}/correlation_matrix.png&quot;, dpi=<span class="nb">150</span>, bbox_inches=&quot;tight&quot;)
+plt.<span class="fn">show</span>()
+</pre></div>
+<div class="ot">&lt;Figure size 1200x900 with 2 Axes&gt;</div>
+<div class="mc"><hr>
+<h2>2. Prétraitement</h2>
+<blockquote><strong>Architecture du pipeline</strong> :  </blockquote>
+<blockquote><code>clean_data()</code> → <code>engineer_features()</code> → <strong>split unique</strong> → <code>ColumnTransformer</code> fitté sur train uniquement.</blockquote>
+>
+<blockquote>Les deux modèles partagent <strong>exactement les mêmes indices train/test</strong> (split unique dans <code>preprocess.py</code>).  </blockquote>
+<blockquote>Cela garantit une comparaison équitable entre M1 (log) et M2 (direct).</blockquote>
+<h3>Features métier créées</h3>
+<table><tr><th>Feature</th><th>Formule</th><th>Justification actuarielle</th></tr><tr><td><code>age_driver</code></td><td>(date_renewal − date_birth) / 365.25</td><td>Risque en U : jeunes et seniors ont plus de sinistres</td></tr><tr><td><code>licence_seniority</code></td><td>(date_renewal − date_licence) / 365.25</td><td>Proxy d'expérience de conduite</td></tr><tr><td><code>contract_age</code></td><td>(date_renewal − date_start) / 365.25</td><td>Fidélité client, sélection adverse</td></tr><tr><td><code>vehicle_age</code></td><td>année_renewal − Year_matriculation</td><td>Vétusté du véhicule</td></tr><tr><td><code>has_lapsed</code></td><td>Date_lapse notna()</td><td>Indicateur de résiliation passée</td></tr></table></div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"kw"</span>>from</span> src.preprocessing.preprocess <span class=<span class="st">"kw"</span>>import</span> save_processed_data, load_processed_data
+
+<span class=<span class="st">"cm"</span>># ── Lancer UNE seule fois, puis commenter</span>
+<span class=<span class="st">"cm"</span>># <span class="fn">save_processed_data</span>(DATA_PATH, PROCESSED_DIR)</span>
+
+<span class=<span class="st">"cm"</span>># ── Chargement des artefacts prétraités</span>
+d = <span class="fn">load_processed_data</span>(PROCESSED_DIR)
+
+<span class=<span class="st">"kw"</span>>print</span>(&quot;Artefacts chargés :&quot;)
+<span class=<span class="st">"kw"</span>>print</span>(f&quot;  X_train_premium_log    : {d[&<span class=<span class="st">"cm"</span>>#x27;X_train_premium_log&#x27;].shape}&quot;)</span>
+<span class=<span class="st">"kw"</span>>print</span>(f&quot;  X_train_premium_direct : {d[&<span class=<span class="st">"cm"</span>>#x27;X_train_premium_direct&#x27;].shape}&quot;)</span>
+<span class=<span class="st">"kw"</span>>print</span>(f&quot;  Train : {<span class="fn">len</span>(d[&<span class=<span class="st">"cm"</span>>#x27;train_idx&#x27;]):,} contrats  |  Test : {<span class="fn">len</span>(d[&#x27;test_idx&#x27;]):,} contrats&quot;)</span>
+<span class=<span class="st">"kw"</span>>print</span>(f&quot;  Ratio test : {<span class="fn">len</span>(d[&<span class=<span class="st">"cm"</span>>#x27;test_idx&#x27;]) / <span class="fn">len</span>(d[&#x27;df&#x27;]):.<span class="nb">1</span>%}&quot;)</span>
+<span class=<span class="st">"kw"</span>>print</span>(f&quot;\n✓ Même split pour M1 et M2 → comparaison équitable&quot;)
+</pre></div>
+<div class="ot">Artefacts chargés :
+  X_train_premium_log    : (84444, 28)
+  X_train_premium_direct : (84444, 28)
+  Train : 84,444 contrats  |  Test : 21,111 contrats
+  Ratio test : 20.0%
+
+✓ Même split pour M1 et M2 → comparaison équitable</div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"cm"</span>># ── Inspection du ColumnTransformer</span>
+prep      = d[&quot;preprocessor_premium_log&quot;]
+num_feats = prep.transformers_[<span class="nb">0</span>][<span class="nb">2</span>]
+cat_feats = prep.transformers_[<span class="nb">1</span>][<span class="nb">2</span>]
+
+<span class=<span class="st">"kw"</span>>print</span>(f&quot;Features numériques  ({<span class="fn">len</span>(num_feats)}) : {num_feats}&quot;)
+<span class=<span class="st">"kw"</span>>print</span>(f&quot;\nFeatures catégorielles ({<span class="fn">len</span>(cat_feats)}) : {cat_feats}&quot;)
+<span class=<span class="st">"kw"</span>>print</span>(f&quot;\nDimension input après one-hot encoding : {d[&<span class=<span class="st">"cm"</span>>#x27;X_train_premium_log&#x27;].shape[<span class="nb">1</span>]}&quot;)</span>
+</pre></div>
+<div class="ot">Features numériques  (23) : [&#x27;Seniority&#x27;, &#x27;Policies_in_force&#x27;, &#x27;Max_policies&#x27;, &#x27;Max_products&#x27;, &#x27;Lapse&#x27;, &#x27;Payment&#x27;, &#x27;N_claims_history&#x27;, &#x27;R_Claims_history&#x27;, &#x27;Type_risk&#x27;, &#x27;Area&#x27;, &#x27;Second_driver&#x27;, &#x27;Year_matriculation&#x27;, &#x27;Power&#x27;, &#x27;Cylinder_capacity&#x27;, &#x27;Value_vehicle&#x27;, &#x27;N_doors&#x27;, &#x27;Length&#x27;, &#x27;Weight&#x27;, &#x27;age_driver&#x27;, &#x27;licence_seniority&#x27;, &#x27;contract_age&#x27;, &#x27;vehicle_age&#x27;, &#x27;has_lapsed&#x27;]
+
+Features catégorielles (2) : [&#x27;Distribution_channel&#x27;, &#x27;Type_fuel&#x27;]
+
+Dimension input après one-hot encoding : 28</div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"cm"</span>># ── Distribution des cibles transformées</span>
+fig, axes = plt.<span class="fn">subplots</span>(<span class="nb">1</span>, <span class="nb">2</span>, figsize=(<span class="nb">13</span>, <span class="nb">4</span>))
+
+axes[<span class="nb">0</span>].<span class="fn">hist</span>(d[&quot;y_train_premium_log&quot;], bins=<span class="nb">60</span>, color=&quot;<span class=<span class="st">"cm"</span>>#4A90D9&quot;, edgecolor=&quot;none&quot;, alpha=<span class="nb">0.8</span>)</span>
+axes[<span class="nb">0</span>].<span class="fn">set_title</span>(&quot;M1 — cible : <span class="fn">log1p</span>(Premium) [train]&quot;)
+axes[<span class="nb">0</span>].<span class="fn">set_xlabel</span>(&quot;<span class="fn">log1p</span>(Premium)&quot;); axes[<span class="nb">0</span>].<span class="fn">grid</span>(<span class=<span class="st">"kw"</span>>True</span>, alpha=<span class="nb">0.3</span>)
+
+axes[<span class="nb">1</span>].<span class="fn">hist</span>(
+    np.<span class="fn">clip</span>(d[&quot;y_train_premium_direct&quot;], <span class="nb">0</span>, np.<span class="fn">percentile</span>(d[&quot;y_train_premium_direct&quot;], <span class="nb">99</span>)),
+    bins=<span class="nb">60</span>, color=&quot;<span class=<span class="st">"cm"</span>>#FF8C42&quot;, edgecolor=&quot;none&quot;, alpha=<span class="nb">0.8</span></span>
+)
+axes[<span class="nb">1</span>].<span class="fn">set_title</span>(&quot;M2 — cible : Premium brut [train, clippé p99]&quot;)
+axes[<span class="nb">1</span>].<span class="fn">set_xlabel</span>(&quot;Premium (€)&quot;); axes[<span class="nb">1</span>].<span class="fn">grid</span>(<span class=<span class="st">"kw"</span>>True</span>, alpha=<span class="nb">0.3</span>)
+
+plt.<span class="fn">suptitle</span>(&quot;Cibles des deux modèles&quot;, fontsize=<span class="nb">12</span>, fontweight=&quot;bold&quot;)
+plt.<span class="fn">tight_layout</span>()
+plt.<span class="fn">savefig</span>(f&quot;{PLOTS_DIR}/targets_comparison.png&quot;, dpi=<span class="nb">150</span>, bbox_inches=&quot;tight&quot;)
+plt.<span class="fn">show</span>()
+</pre></div>
+<div class="ot">&lt;Figure size 1300x400 with 2 Axes&gt;</div>
+<div class="mc"><hr>
+<h2>3. Architecture du réseau de neurones</h2>
+<h3>Ordre des couches dans chaque bloc Dense</h3>
+<pre><code>Dense(linear) → BatchNormalization → Activation(ReLU) → Dropout
+</code></pre>
+<table><tr><th>Composant</th><th>Rôle</th><th>Justification</th></tr><tr><td><code>Dense(linear)</code></td><td>Transformation affine</td><td>Séparation transformation / normalisation</td></tr><tr><td><code>BatchNorm</code> <strong>avant</strong> activation</td><td>Normalise les pré-activations</td><td>Gradients stables, LR plus élevé possible, convergence 2-5× plus rapide</td></tr><tr><td><code>ReLU</code></td><td>Activation</td><td>Simple, pas de saturation pour x > 0, standard tabular</td></tr><tr><td><code>Dropout</code> <strong>après</strong> activation</td><td>Régularisation stochastique</td><td>Masque les neurones actifs, équivalent à un ensemble de 2^d sous-réseaux</td></tr><tr><td><code>He Normal</code> init</td><td>Variance = 2/fan_in</td><td>Optimal pour ReLU, évite vanishing/exploding gradient à l'initialisation</td></tr><tr><td><code>L2</code> sur les poids</td><td>Pénalise les grands poids</td><td>Prédictions stables hors distribution, réduit l'overfitting</td></tr></table>
+<h3>Différence entre M1 et M2</h3>
+<table><tr><th></th><th>Modèle 1 — log</th><th>Modèle 2 — direct</th></tr><tr><td>Cible</td><td><code>log1p(Premium)</code></td><td><code>Premium</code> brut</td></tr><tr><td>Sortie</td><td><code>linear</code></td><td><code>softplus</code></td></tr><tr><td>Inversion</td><td><code>expm1(ŷ)</code></td><td><code>clip(ŷ, 0)</code></td></tr><tr><td>Avantage</td><td>Distribution symétrique, gradient stable</td><td>Minimise MSE directement sur l'échelle métier</td></tr></table></div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"cm"</span>># ── Architecture Modèle <span class="nb">1</span></span>
+input_dim = d[&quot;X_train_premium_log&quot;].shape[<span class="nb">1</span>]
+model_preview = <span class="fn">build_premium_model</span>(input_dim)
+model_preview.<span class="fn">summary</span>()
+
+<span class=<span class="st">"kw"</span>>print</span>(f&quot;\n{&<span class=<span class="st">"cm"</span>>#x27;─&#x27;*<span class="nb">50</span>}&quot;)</span>
+trainable     = <span class="fn">sum</span>(np.<span class="fn">prod</span>(v.shape) <span class=<span class="st">"kw"</span>>for</span> v <span class=<span class="st">"kw"</span>>in</span> model_preview.trainable_variables)
+non_trainable = <span class="fn">sum</span>(np.<span class="fn">prod</span>(v.shape) <span class=<span class="st">"kw"</span>>for</span> v <span class=<span class="st">"kw"</span>>in</span> model_preview.non_trainable_variables)
+<span class=<span class="st">"kw"</span>>print</span>(f&quot;  Paramètres entraînables   : {trainable:,}&quot;)
+<span class=<span class="st">"kw"</span>>print</span>(f&quot;  Paramètres non-entraîn.   : {non_trainable:,}  (BN : moyenne/variance mobiles)&quot;)
+<span class=<span class="st">"kw"</span>>print</span>(f&quot;  Total                     : {model_preview.<span class="fn">count_params</span>():,}&quot;)
+</pre></div>
+<div class="ot">[1mModel: &quot;sequential&quot;[0m</div>
+<div class="ot">┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃[1m [0m[1mLayer (type)                   [0m[1m [0m┃[1m [0m[1mOutput Shape          [0m[1m [0m┃[1m [0m[1m      Param #[0m[1m [0m┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense ([38;5;33mDense[0m)                   │ ([38;5;45mNone[0m, [38;5;34m128[0m)            │         [38;5;34m3,712[0m │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ batch_normalization             │ ([38;5;45mNone[0m, [38;5;34m128[0m)            │           [38;5;34m512[0m │
+│ ([38;5;33mBatchNormalization[0m)            │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ activation ([38;5;33mActivation[0m)         │ ([38;5;45mNone[0m, [38;5;34m128[0m)            │             [38;5;34m0[0m │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dropout ([38;5;33mDropout[0m)               │ ([38;5;45mNone[0m, [38;5;34m128[0m)            │             [38;5;34m0[0m │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_1 ([38;5;33mDense[0m)                 │ ([38;5;45mNone[0m, [38;5;34m64[0m)             │         [38;5;34m8,256[0m │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ batch_normalization_1           │ ([38;5;45mNone[0m, [38;5;34m64[0m)             │           [38;5;34m256[0m │
+│ ([38;5;33mBatchNormalization[0m)            │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ activation_1 ([38;5;33mActivation[0m)       │ ([38;5;45mNone[0m, [38;5;34m64[0m)             │             [38;5;34m0[0m │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dropout_1 ([38;5;33mDropout[0m)             │ ([38;5;45mNone[0m, [38;5;34m64[0m)             │             [38;5;34m0[0m │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_2 ([38;5;33mDense[0m)                 │ ([38;5;45mNone[0m, [38;5;34m32[0m)             │         [38;5;34m2,080[0m │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ batch_normalization_2           │ ([38;5;45mNone[0m, [38;5;34m32[0m)             │           [38;5;34m128[0m │
+│ ([38;5;33mBatchNormalization[0m)            │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ activation_2 ([38;5;33mActivation[0m)       │ ([38;5;45mNone[0m, [38;5;34m32[0m)             │             [38;5;34m0[0m │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dropout_2 ([38;5;33mDropout[0m)             │ ([38;5;45mNone[0m, [38;5;34m32[0m)             │             [38;5;34m0[0m │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_3 ([38;5;33mDense[0m)                 │ ([38;5;45mNone[0m, [38;5;34m1[0m)              │            [38;5;34m33[0m │
+└─────────────────────────────────┴────────────────────────┴───────────────┘</div>
+<div class="ot">[1m Total params: [0m[38;5;34m14,977[0m (58.50 KB)</div>
+<div class="ot">[1m Trainable params: [0m[38;5;34m14,529[0m (56.75 KB)</div>
+<div class="ot">[1m Non-trainable params: [0m[38;5;34m448[0m (1.75 KB)</div>
+<div class="ot">──────────────────────────────────────────────────
+  Paramètres entraînables   : 14,529
+  Paramètres non-entraîn.   : 454  (BN : moyenne/variance mobiles)
+  Total                     : 14,977</div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"cm"</span>># ── Architecture Modèle <span class="nb">2</span> (seule différence : sortie softplus)</span>
+model_preview_2 = <span class="fn">build_premium_direct_model</span>(input_dim)
+model_preview_2.<span class="fn">summary</span>()
+<span class=<span class="st">"kw"</span>>print</span>(&quot;\n→ Seule la couche de sortie diffère : softplus au lieu de linear&quot;)
+<span class=<span class="st">"kw"</span>>print</span>(&quot;  <span class="fn">softplus</span>(x) = <span class="fn">log</span>(<span class="nb">1</span> + e^x) : lisse, strictement positive, dérivable partout&quot;)
+</pre></div>
+<div class="ot">[1mModel: &quot;sequential_1&quot;[0m</div>
+<div class="ot">┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃[1m [0m[1mLayer (type)                   [0m[1m [0m┃[1m [0m[1mOutput Shape          [0m[1m [0m┃[1m [0m[1m      Param #[0m[1m [0m┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense_4 ([38;5;33mDense[0m)                 │ ([38;5;45mNone[0m, [38;5;34m128[0m)            │         [38;5;34m3,712[0m │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ batch_normalization_3           │ ([38;5;45mNone[0m, [38;5;34m128[0m)            │           [38;5;34m512[0m │
+│ ([38;5;33mBatchNormalization[0m)            │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ activation_3 ([38;5;33mActivation[0m)       │ ([38;5;45mNone[0m, [38;5;34m128[0m)            │             [38;5;34m0[0m │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dropout_3 ([38;5;33mDropout[0m)             │ ([38;5;45mNone[0m, [38;5;34m128[0m)            │             [38;5;34m0[0m │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_5 ([38;5;33mDense[0m)                 │ ([38;5;45mNone[0m, [38;5;34m64[0m)             │         [38;5;34m8,256[0m │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ batch_normalization_4           │ ([38;5;45mNone[0m, [38;5;34m64[0m)             │           [38;5;34m256[0m │
+│ ([38;5;33mBatchNormalization[0m)            │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ activation_4 ([38;5;33mActivation[0m)       │ ([38;5;45mNone[0m, [38;5;34m64[0m)             │             [38;5;34m0[0m │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dropout_4 ([38;5;33mDropout[0m)             │ ([38;5;45mNone[0m, [38;5;34m64[0m)             │             [38;5;34m0[0m │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_6 ([38;5;33mDense[0m)                 │ ([38;5;45mNone[0m, [38;5;34m32[0m)             │         [38;5;34m2,080[0m │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ batch_normalization_5           │ ([38;5;45mNone[0m, [38;5;34m32[0m)             │           [38;5;34m128[0m │
+│ ([38;5;33mBatchNormalization[0m)            │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ activation_5 ([38;5;33mActivation[0m)       │ ([38;5;45mNone[0m, [38;5;34m32[0m)             │             [38;5;34m0[0m │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dropout_5 ([38;5;33mDropout[0m)             │ ([38;5;45mNone[0m, [38;5;34m32[0m)             │             [38;5;34m0[0m │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_7 ([38;5;33mDense[0m)                 │ ([38;5;45mNone[0m, [38;5;34m1[0m)              │            [38;5;34m33[0m │
+└─────────────────────────────────┴────────────────────────┴───────────────┘</div>
+<div class="ot">[1m Total params: [0m[38;5;34m14,977[0m (58.50 KB)</div>
+<div class="ot">[1m Trainable params: [0m[38;5;34m14,529[0m (56.75 KB)</div>
+<div class="ot">[1m Non-trainable params: [0m[38;5;34m448[0m (1.75 KB)</div>
+<div class="ot">→ Seule la couche de sortie diffère : softplus au lieu de linear
+  softplus(x) = log(1 + e^x) : lisse, strictement positive, dérivable partout</div>
+<div class="mc"><hr>
+<h2>4. Fonctions de perte</h2>
+<blockquote>Dans ce projet, les deux modèles utilisent <strong>MSE</strong> comme fonction de perte.  </blockquote>
+<blockquote>Le choix de la cible (log1p vs brut) change la nature de ce que MSE minimise.</blockquote>
+<table><tr><th>Modèle</th><th>Cible</th><th>Loss</th><th>Ce que ça minimise</th></tr><tr><td>M1 — log</td><td><code>log1p(Premium)</code></td><td>MSE sur log</td><td>≈ MSLE — pénalise les erreurs <strong>relatives</strong></td></tr><tr><td>M2 — direct</td><td><code>Premium</code></td><td>MSE sur brut</td><td>Pénalise les erreurs <strong>absolues</strong> en euros</td></tr></table>
+<h3>Implication actuarielle</h3>
+<ul><li><strong>MSE sur log</strong> (M1) : une erreur de 10% sur une prime à 500€ est autant pénalisée que sur une prime à 2000€.  </li>
+</ul>  → Bon pour un portefeuille <strong>hétérogène</strong> (PME et particuliers).
+<ul><li><strong>MSE direct</strong> (M2) : une erreur de 100€ sur une prime à 2000€ est autant pénalisée qu'une erreur de 100€ sur une prime à 200€.  </li>
+</ul>  → Bonne propriété si les <strong>primes élevées sont prioritaires</strong> (gros contrats).</div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"cm"</span>># ── Visualisation : MSE sur log vs MSE direct</span>
+<span class=<span class="st">"cm"</span>># Pour une même prime réelle, comment les deux losses réagissent-elles ?</span>
+
+premiums  = np.<span class="fn">linspace</span>(<span class="nb">100</span>, <span class="nb">2000</span>, <span class="nb">200</span>)
+erreur_pct = <span class="nb">0.20</span>   <span class=<span class="st">"cm"</span>># erreur relative fixe de <span class="nb">20</span>%</span>
+
+<span class=<span class="st">"cm"</span>># M1 : erreur dans l&#x27;espace log</span>
+loss_log = (np.<span class="fn">log1p</span>(premiums * (<span class="nb">1</span> + erreur_pct)) - np.<span class="fn">log1p</span>(premiums)) ** <span class="nb">2</span>
+
+<span class=<span class="st">"cm"</span>># M2 : erreur absolue correspondante</span>
+loss_direct = (premiums * erreur_pct) ** <span class="nb">2</span> / premiums.<span class="fn">max</span>()**<span class="nb">2</span>  <span class=<span class="st">"cm"</span>># normalisé pour comparaison</span>
+
+fig, axes = plt.<span class="fn">subplots</span>(<span class="nb">1</span>, <span class="nb">2</span>, figsize=(<span class="nb">13</span>, <span class="nb">4</span>))
+
+axes[<span class="nb">0</span>].<span class="fn">plot</span>(premiums, loss_log,    color=&quot;<span class=<span class="st">"cm"</span>>#4A90D9&quot;, linewidth=<span class="nb">2</span>, label=&quot;MSE(log1p) — M1&quot;)</span>
+axes[<span class="nb">0</span>].<span class="fn">plot</span>(premiums, loss_direct, color=&quot;<span class=<span class="st">"cm"</span>>#FF8C42&quot;, linewidth=<span class="nb">2</span>, label=&quot;MSE(brut) normalisé — M2&quot;)</span>
+axes[<span class="nb">0</span>].<span class="fn">set_title</span>(&quot;Penalité par niveau de <span class="fn">prime</span>(erreur relative <span class="nb">20</span>%)&quot;)
+axes[<span class="nb">0</span>].<span class="fn">set_xlabel</span>(&quot;Prime réelle (€)&quot;); axes[<span class="nb">0</span>].<span class="fn">set_ylabel</span>(&quot;Loss&quot;)
+axes[<span class="nb">0</span>].<span class="fn">legend</span>(); axes[<span class="nb">0</span>].<span class="fn">grid</span>(<span class=<span class="st">"kw"</span>>True</span>, alpha=<span class="nb">0.3</span>)
+
+<span class=<span class="st">"cm"</span>># Ratio de pénalisation : combien M2 pénalise-t-il plus les grosses primes ?</span>
+ratio = (premiums * erreur_pct) ** <span class="nb">2</span> / (premiums[<span class="nb">0</span>] * erreur_pct) ** <span class="nb">2</span>
+axes[<span class="nb">1</span>].<span class="fn">plot</span>(premiums, ratio, color=&quot;<span class=<span class="st">"cm"</span>>#E74C3C&quot;, linewidth=<span class="nb">2</span>)</span>
+axes[<span class="nb">1</span>].<span class="fn">set_title</span>(&quot;MSE direct : ratio de pénalisation vs prime à <span class="nb">100</span>€&quot;)
+axes[<span class="nb">1</span>].<span class="fn">set_xlabel</span>(&quot;Prime réelle (€)&quot;); axes[<span class="nb">1</span>].<span class="fn">set_ylabel</span>(&quot;Ratio&quot;)
+axes[<span class="nb">1</span>].<span class="fn">grid</span>(<span class=<span class="st">"kw"</span>>True</span>, alpha=<span class="nb">0.3</span>)
+axes[<span class="nb">1</span>].<span class="fn">axhline</span>(<span class="nb">1</span>, color=&quot;gray&quot;, linestyle=&quot;--&quot;)
+
+plt.<span class="fn">suptitle</span>(&quot;Comportement des fonctions de perte&quot;, fontsize=<span class="nb">12</span>, fontweight=&quot;bold&quot;)
+plt.<span class="fn">tight_layout</span>()
+plt.<span class="fn">savefig</span>(f&quot;{PLOTS_DIR}/loss_comparison.png&quot;, dpi=<span class="nb">150</span>, bbox_inches=&quot;tight&quot;)
+plt.<span class="fn">show</span>()
+
+<span class=<span class="st">"kw"</span>>print</span>(&quot;→ MSE direct pénalise quadratiquement les grosses primes.&quot;)
+<span class=<span class="st">"kw"</span>>print</span>(&quot;  MSE sur log est insensible au niveau absolu de la prime.&quot;)
+</pre></div>
+<div class="ot">&lt;Figure size 1300x400 with 2 Axes&gt;</div>
+<div class="ot">→ MSE direct pénalise quadratiquement les grosses primes.
+  MSE sur log est insensible au niveau absolu de la prime.</div>
+<div class="mc"><hr>
+<h2>5. Entraînement</h2>
+<h3>Stratégie</h3>
+<table><tr><th>Choix</th><th>Valeur</th><th>Justification</th></tr><tr><td>Optimiseur</td><td><code>Adam(amsgrad=True)</code></td><td>AMSGrad : garantie de convergence plus robuste que Adam standard</td></tr><tr><td>LR initial</td><td><code>5e-4</code></td><td>Valeur de départ raisonnable pour tabular — affiner avec le LR Finder (section 6)</td></tr><tr><td>Batch size</td><td><code>128</code></td><td>Bon compromis vitesse / qualité du gradient pour ~85k lignes train</td></tr><tr><td><code>validation_split</code></td><td><code>0.2</code></td><td>20% du train → pas de fuite depuis le test</td></tr><tr><td><code>EarlyStopping</code></td><td>patience=15</td><td>Arrête si val_loss ne progresse plus — restaure les meilleurs poids</td></tr><tr><td><code>ReduceLROnPlateau</code></td><td>patience=7, factor=0.5</td><td>Divise le LR par 2 après 7 epochs sans amélioration</td></tr></table></div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"cm"</span>># ── Modèle <span class="nb">1</span> : <span class="fn">log1p</span>(Premium) → sortie linéaire</span>
+<span class=<span class="st">"kw"</span>>print</span>(&quot;=&quot; * <span class="nb">50</span>)
+<span class=<span class="st">"kw"</span>>print</span>(&quot;  MODÈLE <span class="nb">1</span> — Premium log1p&quot;)
+<span class=<span class="st">"kw"</span>>print</span>(&quot;=&quot; * <span class="nb">50</span>)
+
+model_log = <span class="fn">build_premium_model</span>(input_dim=d[&quot;X_train_premium_log&quot;].shape[<span class="nb">1</span>])
+
+history_log = model_log.<span class="fn">fit</span>(
+    d[&quot;X_train_premium_log&quot;], d[&quot;y_train_premium_log&quot;],
+    validation_split = <span class="nb">0.2</span>,
+    epochs           = <span class="nb">50</span>,
+    batch_size       = <span class="nb">512</span>,
+    callbacks        = <span class="fn">get_callbacks</span>(es_patience=<span class="nb">15</span>, lr_patience=<span class="nb">7</span>),
+    verbose          = <span class="nb">1</span>,
+)
+</pre></div>
+<div class="ot">==================================================
+  MODÈLE 1 — Premium log1p
+==================================================
+Epoch 1/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m6s[0m 26ms/step - loss: 19.7747 - mae: 4.2994 - val_loss: 20.4867 - val_mae: 4.4836 - learning_rate: 5.0000e-04
+Epoch 2/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 9.8341 - mae: 2.9283 - val_loss: 10.5367 - val_mae: 3.1809 - learning_rate: 5.0000e-04
+Epoch 3/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 4.5921 - mae: 1.8431 - val_loss: 4.3397 - val_mae: 1.9947 - learning_rate: 5.0000e-04
+Epoch 4/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 2.4942 - mae: 1.2598 - val_loss: 1.6401 - val_mae: 1.1632 - learning_rate: 5.0000e-04
+Epoch 5/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 1.8435 - mae: 1.0631 - val_loss: 0.7587 - val_mae: 0.7272 - learning_rate: 5.0000e-04
+Epoch 6/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 1.6320 - mae: 0.9983 - val_loss: 0.4947 - val_mae: 0.5548 - learning_rate: 5.0000e-04
+Epoch 7/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 1.5275 - mae: 0.9646 - val_loss: 0.3390 - val_mae: 0.4296 - learning_rate: 5.0000e-04
+Epoch 8/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 1.4390 - mae: 0.9372 - val_loss: 0.2776 - val_mae: 0.3743 - learning_rate: 5.0000e-04
+Epoch 9/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 1.3711 - mae: 0.9113 - val_loss: 0.2458 - val_mae: 0.3431 - learning_rate: 5.0000e-04
+Epoch 10/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 1.3270 - mae: 0.8978 - val_loss: 0.2218 - val_mae: 0.3189 - learning_rate: 5.0000e-04
+Epoch 11/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 1.2559 - mae: 0.8723 - val_loss: 0.2397 - val_mae: 0.3340 - learning_rate: 5.0000e-04
+Epoch 12/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 1.2122 - mae: 0.8558 - val_loss: 0.2193 - val_mae: 0.3145 - learning_rate: 5.0000e-04
+Epoch 13/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 1.1844 - mae: 0.8487 - val_loss: 0.2120 - val_mae: 0.3081 - learning_rate: 5.0000e-04
+Epoch 14/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 1.1586 - mae: 0.8377 - val_loss: 0.2025 - val_mae: 0.2983 - learning_rate: 5.0000e-04
+Epoch 15/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 1.1133 - mae: 0.8202 - val_loss: 0.1963 - val_mae: 0.2903 - learning_rate: 5.0000e-04
+Epoch 16/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 1.1074 - mae: 0.8192 - val_loss: 0.1981 - val_mae: 0.2932 - learning_rate: 5.0000e-04
+Epoch 17/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 1.0776 - mae: 0.8074 - val_loss: 0.2037 - val_mae: 0.3002 - learning_rate: 5.0000e-04
+Epoch 18/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 1.0597 - mae: 0.8014 - val_loss: 0.1944 - val_mae: 0.2875 - learning_rate: 5.0000e-04
+Epoch 19/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 1.0248 - mae: 0.7851 - val_loss: 0.1927 - val_mae: 0.2871 - learning_rate: 5.0000e-04
+Epoch 20/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 1.0114 - mae: 0.7837 - val_loss: 0.1905 - val_mae: 0.2848 - learning_rate: 5.0000e-04
+Epoch 21/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 0.9905 - mae: 0.7727 - val_loss: 0.1860 - val_mae: 0.2791 - learning_rate: 5.0000e-04
+Epoch 22/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 0.9753 - mae: 0.7683 - val_loss: 0.1973 - val_mae: 0.2949 - learning_rate: 5.0000e-04
+Epoch 23/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 0.9645 - mae: 0.7631 - val_loss: 0.1870 - val_mae: 0.2804 - learning_rate: 5.0000e-04
+Epoch 24/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 0.9502 - mae: 0.7552 - val_loss: 0.1870 - val_mae: 0.2816 - learning_rate: 5.0000e-04
+Epoch 25/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 0.9354 - mae: 0.7511 - val_loss: 0.1935 - val_mae: 0.2905 - learning_rate: 5.0000e-04
+Epoch 26/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 0.9272 - mae: 0.7458 - val_loss: 0.1835 - val_mae: 0.2778 - learning_rate: 5.0000e-04
+Epoch 27/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 0.9197 - mae: 0.7431 - val_loss: 0.1836 - val_mae: 0.2795 - learning_rate: 5.0000e-04
+Epoch 28/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 0.9060 - mae: 0.7370 - val_loss: 0.1872 - val_mae: 0.2844 - learning_rate: 5.0000e-04
+Epoch 29/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 0.8992 - mae: 0.7349 - val_loss: 0.1806 - val_mae: 0.2757 - learning_rate: 5.0000e-04
+Epoch 30/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 0.8855 - mae: 0.7278 - val_loss: 0.1844 - val_mae: 0.2810 - learning_rate: 5.0000e-04
+Epoch 31/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 0.8788 - mae: 0.7258 - val_loss: 0.1797 - val_mae: 0.2757 - learning_rate: 5.0000e-04
+Epoch 32/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 0.8786 - mae: 0.7249 - val_loss: 0.1796 - val_mae: 0.2760 - learning_rate: 5.0000e-04
+Epoch 33/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 0.8592 - mae: 0.7186 - val_loss: 0.1767 - val_mae: 0.2718 - learning_rate: 5.0000e-04
+Epoch 34/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 0.8560 - mae: 0.7158 - val_loss: 0.1767 - val_mae: 0.2731 - learning_rate: 5.0000e-04
+Epoch 35/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 0.8514 - mae: 0.7140 - val_loss: 0.1797 - val_mae: 0.2773 - learning_rate: 5.0000e-04
+Epoch 36/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 0.8359 - mae: 0.7082 - val_loss: 0.1812 - val_mae: 0.2800 - learning_rate: 5.0000e-04
+Epoch 37/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 0.8385 - mae: 0.7083 - val_loss: 0.1728 - val_mae: 0.2683 - learning_rate: 5.0000e-04
+Epoch 38/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 0.8327 - mae: 0.7063 - val_loss: 0.1770 - val_mae: 0.2740 - learning_rate: 5.0000e-04
+Epoch 39/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 0.8150 - mae: 0.6988 - val_loss: 0.1745 - val_mae: 0.2706 - learning_rate: 5.0000e-04
+Epoch 40/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 0.8126 - mae: 0.6981 - val_loss: 0.1799 - val_mae: 0.2786 - learning_rate: 5.0000e-04
+Epoch 41/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 0.8058 - mae: 0.6950 - val_loss: 0.1781 - val_mae: 0.2769 - learning_rate: 5.0000e-04
+Epoch 42/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 0.8102 - mae: 0.6964 - val_loss: 0.1664 - val_mae: 0.2603 - learning_rate: 5.0000e-04
+Epoch 43/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 0.7996 - mae: 0.6923 - val_loss: 0.1767 - val_mae: 0.2745 - learning_rate: 5.0000e-04
+Epoch 44/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 0.7975 - mae: 0.6915 - val_loss: 0.1736 - val_mae: 0.2704 - learning_rate: 5.0000e-04
+Epoch 45/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 0.7909 - mae: 0.6869 - val_loss: 0.1709 - val_mae: 0.2674 - learning_rate: 5.0000e-04
+Epoch 46/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 0.7772 - mae: 0.6815 - val_loss: 0.1690 - val_mae: 0.2640 - learning_rate: 5.0000e-04
+Epoch 47/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 0.7708 - mae: 0.6784 - val_loss: 0.1686 - val_mae: 0.2639 - learning_rate: 5.0000e-04
+Epoch 48/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 0.7751 - mae: 0.6803 - val_loss: 0.1675 - val_mae: 0.2623 - learning_rate: 5.0000e-04
+Epoch 49/50
+[1m130/132[0m [32m━━━━━━━━━━━━━━━━━━━[0m[37m━[0m [1m0s[0m 21ms/step - loss: 0.7725 - mae: 0.6788
+Epoch 49: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 22ms/step - loss: 0.7720 - mae: 0.6791 - val_loss: 0.1670 - val_mae: 0.2626 - learning_rate: 5.0000e-04
+Epoch 50/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 0.7604 - mae: 0.6737 - val_loss: 0.1679 - val_mae: 0.2637 - learning_rate: 2.5000e-04
+Restoring model weights from the end of the best epoch: 42.</div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"cm"</span>># ── Modèle <span class="nb">2</span> : Premium brut → sortie softplus</span>
+<span class=<span class="st">"kw"</span>>print</span>(&quot;=&quot; * <span class="nb">50</span>)
+<span class=<span class="st">"kw"</span>>print</span>(&quot;  MODÈLE <span class="nb">2</span> — Premium <span class="fn">direct</span>(softplus)&quot;)
+<span class=<span class="st">"kw"</span>>print</span>(&quot;=&quot; * <span class="nb">50</span>)
+
+model_direct = <span class="fn">build_premium_direct_model</span>(input_dim=d[&quot;X_train_premium_direct&quot;].shape[<span class="nb">1</span>])
+
+history_direct = model_direct.<span class="fn">fit</span>(
+    d[&quot;X_train_premium_direct&quot;], d[&quot;y_train_premium_direct&quot;],
+    validation_split = <span class="nb">0.2</span>,
+    epochs           = <span class="nb">50</span>,
+    batch_size       = <span class="nb">512</span>,
+    callbacks        = <span class="fn">get_callbacks</span>(es_patience=<span class="nb">15</span>, lr_patience=<span class="nb">7</span>),
+    verbose          = <span class="nb">1</span>,
+)
+</pre></div>
+<div class="ot">==================================================
+  MODÈLE 2 — Premium direct (softplus)
+==================================================
+Epoch 1/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m6s[0m 27ms/step - loss: 119033.3594 - mae: 314.9688 - val_loss: 116600.2500 - val_mae: 311.5745 - learning_rate: 5.0000e-04
+Epoch 2/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 117784.7812 - mae: 313.5164 - val_loss: 115965.0625 - val_mae: 310.8497 - learning_rate: 5.0000e-04
+Epoch 3/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 116554.3125 - mae: 311.9550 - val_loss: 115179.9297 - val_mae: 309.7818 - learning_rate: 5.0000e-04
+Epoch 4/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 115159.4219 - mae: 310.0963 - val_loss: 113919.1562 - val_mae: 308.0503 - learning_rate: 5.0000e-04
+Epoch 5/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 113545.9688 - mae: 307.9153 - val_loss: 112226.7656 - val_mae: 305.7025 - learning_rate: 5.0000e-04
+Epoch 6/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 111710.2891 - mae: 305.3913 - val_loss: 110116.2656 - val_mae: 302.7502 - learning_rate: 5.0000e-04
+Epoch 7/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 109553.6328 - mae: 302.3935 - val_loss: 107389.0000 - val_mae: 298.9003 - learning_rate: 5.0000e-04
+Epoch 8/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 107188.3594 - mae: 299.0545 - val_loss: 104936.1562 - val_mae: 295.3490 - learning_rate: 5.0000e-04
+Epoch 9/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 104608.2266 - mae: 295.3127 - val_loss: 101990.2188 - val_mae: 291.0244 - learning_rate: 5.0000e-04
+Epoch 10/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 101731.5000 - mae: 291.0960 - val_loss: 99528.7422 - val_mae: 287.3093 - learning_rate: 5.0000e-04
+Epoch 11/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 98748.1328 - mae: 286.6072 - val_loss: 96824.7734 - val_mae: 283.1432 - learning_rate: 5.0000e-04
+Epoch 12/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 95684.6406 - mae: 281.8254 - val_loss: 94041.5781 - val_mae: 278.8090 - learning_rate: 5.0000e-04
+Epoch 13/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 92333.6250 - mae: 276.5749 - val_loss: 91036.8516 - val_mae: 273.9752 - learning_rate: 5.0000e-04
+Epoch 14/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 88689.7578 - mae: 270.6472 - val_loss: 87444.0469 - val_mae: 268.1011 - learning_rate: 5.0000e-04
+Epoch 15/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 84800.1484 - mae: 264.1288 - val_loss: 83592.9766 - val_mae: 261.6441 - learning_rate: 5.0000e-04
+Epoch 16/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 80422.0078 - mae: 256.5813 - val_loss: 79316.9688 - val_mae: 254.1867 - learning_rate: 5.0000e-04
+Epoch 17/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 75709.9688 - mae: 248.1153 - val_loss: 74230.1094 - val_mae: 245.0352 - learning_rate: 5.0000e-04
+Epoch 18/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 70965.9219 - mae: 239.1108 - val_loss: 69663.8125 - val_mae: 236.2466 - learning_rate: 5.0000e-04
+Epoch 19/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 66292.0000 - mae: 229.8908 - val_loss: 65102.2539 - val_mae: 227.0280 - learning_rate: 5.0000e-04
+Epoch 20/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 61720.9766 - mae: 220.3746 - val_loss: 61425.1836 - val_mae: 219.3637 - learning_rate: 5.0000e-04
+Epoch 21/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 57296.9727 - mae: 210.6263 - val_loss: 56969.9180 - val_mae: 209.6868 - learning_rate: 5.0000e-04
+Epoch 22/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 53079.5156 - mae: 201.0058 - val_loss: 52968.2891 - val_mae: 200.4911 - learning_rate: 5.0000e-04
+Epoch 23/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 49180.2969 - mae: 191.4636 - val_loss: 49696.0547 - val_mae: 192.6352 - learning_rate: 5.0000e-04
+Epoch 24/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 45393.8242 - mae: 181.8419 - val_loss: 45729.4570 - val_mae: 182.5464 - learning_rate: 5.0000e-04
+Epoch 25/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 41853.1484 - mae: 172.3069 - val_loss: 41846.9727 - val_mae: 172.1411 - learning_rate: 5.0000e-04
+Epoch 26/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 38549.0664 - mae: 163.2345 - val_loss: 38202.9258 - val_mae: 162.0685 - learning_rate: 5.0000e-04
+Epoch 27/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 35605.7344 - mae: 154.5547 - val_loss: 36007.3672 - val_mae: 155.5787 - learning_rate: 5.0000e-04
+Epoch 28/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 32824.3945 - mae: 146.1212 - val_loss: 32509.0332 - val_mae: 144.9266 - learning_rate: 5.0000e-04
+Epoch 29/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 30235.1699 - mae: 138.0315 - val_loss: 30068.8789 - val_mae: 136.9465 - learning_rate: 5.0000e-04
+Epoch 30/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 27953.1895 - mae: 130.4439 - val_loss: 27757.2676 - val_mae: 129.4367 - learning_rate: 5.0000e-04
+Epoch 31/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 25759.0332 - mae: 123.0138 - val_loss: 25653.0293 - val_mae: 122.3565 - learning_rate: 5.0000e-04
+Epoch 32/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 23940.4902 - mae: 116.9398 - val_loss: 23601.1348 - val_mae: 115.5674 - learning_rate: 5.0000e-04
+Epoch 33/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 22333.7207 - mae: 110.9738 - val_loss: 21917.6250 - val_mae: 109.1985 - learning_rate: 5.0000e-04
+Epoch 34/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 24ms/step - loss: 20741.8633 - mae: 105.4921 - val_loss: 20373.9609 - val_mae: 103.4557 - learning_rate: 5.0000e-04
+Epoch 35/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 19249.5273 - mae: 100.3501 - val_loss: 18609.7695 - val_mae: 96.9785 - learning_rate: 5.0000e-04
+Epoch 36/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 18099.8418 - mae: 96.1546 - val_loss: 17913.4043 - val_mae: 93.7913 - learning_rate: 5.0000e-04
+Epoch 37/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 17181.1660 - mae: 92.4325 - val_loss: 16651.4453 - val_mae: 88.8047 - learning_rate: 5.0000e-04
+Epoch 38/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 16406.6543 - mae: 89.1916 - val_loss: 15515.2842 - val_mae: 84.1825 - learning_rate: 5.0000e-04
+Epoch 39/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 15829.6611 - mae: 87.0666 - val_loss: 15404.7998 - val_mae: 82.9205 - learning_rate: 5.0000e-04
+Epoch 40/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 15185.3115 - mae: 84.7273 - val_loss: 14618.9316 - val_mae: 80.2561 - learning_rate: 5.0000e-04
+Epoch 41/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 14741.3994 - mae: 83.2468 - val_loss: 14366.8652 - val_mae: 79.0470 - learning_rate: 5.0000e-04
+Epoch 42/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 14432.9961 - mae: 81.9737 - val_loss: 13732.1562 - val_mae: 76.8577 - learning_rate: 5.0000e-04
+Epoch 43/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 14166.1865 - mae: 81.5629 - val_loss: 13598.5439 - val_mae: 76.1790 - learning_rate: 5.0000e-04
+Epoch 44/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 13937.4043 - mae: 80.7015 - val_loss: 13338.8564 - val_mae: 75.2641 - learning_rate: 5.0000e-04
+Epoch 45/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 13798.8926 - mae: 80.2522 - val_loss: 13022.4082 - val_mae: 74.4383 - learning_rate: 5.0000e-04
+Epoch 46/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 13628.3975 - mae: 79.8714 - val_loss: 12868.2422 - val_mae: 73.7497 - learning_rate: 5.0000e-04
+Epoch 47/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 13452.2510 - mae: 79.3092 - val_loss: 12650.6182 - val_mae: 73.1775 - learning_rate: 5.0000e-04
+Epoch 48/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 13284.9082 - mae: 78.7379 - val_loss: 12506.0361 - val_mae: 72.5597 - learning_rate: 5.0000e-04
+Epoch 49/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 13182.1807 - mae: 78.2917 - val_loss: 12447.2480 - val_mae: 72.2604 - learning_rate: 5.0000e-04
+Epoch 50/50
+[1m132/132[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m3s[0m 23ms/step - loss: 13167.9873 - mae: 78.2727 - val_loss: 12204.9111 - val_mae: 71.6125 - learning_rate: 5.0000e-04
+Restoring model weights from the end of the best epoch: 50.</div>
+<div class="mc"><hr>
+<h2>6. LR Finder — calibration du taux d'apprentissage</h2>
+<blockquote><strong>Smith (2017) — Learning Rate Range Test</strong> :  </blockquote>
+<blockquote>Balaye le LR de <code>1e-6</code> à <code>1e-1</code> sur quelques centaines de mini-batches.  </blockquote>
+<blockquote>La perte diminue d'abord (LR trop faible), puis diverge (LR trop grand).  </blockquote>
+<blockquote><strong>Le LR optimal se situe environ 10× en dessous du point de divergence.</strong></blockquote>
+>
+<blockquote>À utiliser <strong>avant</strong> l'entraînement complet pour calibrer <code>learning_rate</code>.  </blockquote>
+<blockquote>Dans ce notebook, il est présenté après l'entraînement pour référence — en pratique, on le lances en premier.</blockquote></div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"kw"</span>>def</span> <span class="fn">lr_range_test</span>(build_fn, X_train, y_train,
+                  start_lr=<span class="nb">1e-6</span>, end_lr=<span class="nb">1e-1</span>, n_steps=<span class="nb">100</span>, batch_size=<span class="nb">256</span>):
+    &quot;&quot;&quot;
+    Construit un modèle frais, balaye le LR exponentiellement,
+    enregistre la loss. Restaure les poids originaux à la fin.
+    &quot;&quot;&quot;
+    model_lr = <span class="fn">build_fn</span>(X_train.shape[<span class="nb">1</span>])
+    lrs      = np.<span class="fn">geomspace</span>(start_lr, end_lr, n_steps)
+    losses   = []
+
+    <span class=<span class="st">"kw"</span>>for</span> lr <span class=<span class="st">"kw"</span>>in</span> lrs:
+        <span class=<span class="st">"cm"</span>># K.<span class="fn">set_value</span>(model_lr.optimizer.learning_rate, lr)</span>
+        model_lr.optimizer.learning_rate.<span class="fn">assign</span>(lr)
+        idx  = np.random.<span class="fn">choice</span>(<span class="fn">len</span>(X_train), batch_size, replace=<span class=<span class="st">"kw"</span>>False</span>)
+        loss = model_lr.<span class="fn">train_on_batch</span>(X_train[idx], y_train[idx])
+        losses.<span class="fn">append</span>(<span class="fn">float</span>(loss) <span class=<span class="st">"kw"</span>>if</span> np.<span class="fn">isscalar</span>(loss) <span class=<span class="st">"kw"</span>>else</span> <span class="fn">float</span>(loss[<span class="nb">0</span>]))
+        <span class=<span class="st">"kw"</span>>if</span> <span class="fn">len</span>(losses) &gt; <span class="nb">5</span> <span class=<span class="st">"kw"</span>>and</span> losses[-<span class="nb">1</span>] &gt; <span class="nb">10</span> * <span class="fn">min</span>(losses):
+            break   <span class=<span class="st">"cm"</span>># divergence détectée</span>
+
+    <span class=<span class="st">"cm"</span>># LR suggéré = <span class="nb">10</span>× en dessous du minimum de la dérivée</span>
+    grads     = np.<span class="fn">gradient</span>(np.<span class="fn">array</span>(losses))
+    best_idx  = np.<span class="fn">argmin</span>(grads)
+    suggested = lrs[best_idx] / <span class="nb">10</span>
+
+    fig, ax = plt.<span class="fn">subplots</span>(figsize=(<span class="nb">9</span>, <span class="nb">4</span>))
+    ax.<span class="fn">semilogx</span>(lrs[:<span class="fn">len</span>(losses)], losses, linewidth=<span class="nb">2</span>, color=&quot;<span class=<span class="st">"cm"</span>>#4A90D9&quot;)</span>
+    ax.<span class="fn">axvline</span>(suggested, color=&quot;red&quot;, linestyle=&quot;--&quot;,
+               label=f&quot;LR suggéré : {suggested:.1e}&quot;)
+    ax.<span class="fn">set_xlabel</span>(&quot;Learning Rate (log)&quot;); ax.<span class="fn">set_ylabel</span>(&quot;Loss&quot;)
+    ax.<span class="fn">set_title</span>(&quot;LR Range Test&quot;); ax.<span class="fn">legend</span>(); ax.<span class="fn">grid</span>(<span class=<span class="st">"kw"</span>>True</span>, alpha=<span class="nb">0.3</span>)
+    plt.<span class="fn">tight_layout</span>()
+    plt.<span class="fn">savefig</span>(f&quot;{PLOTS_DIR}/lr_finder.png&quot;, dpi=<span class="nb">150</span>)
+    plt.<span class="fn">show</span>()
+    <span class=<span class="st">"kw"</span>>print</span>(f&quot;LR suggéré : {suggested:.2e}&quot;)
+    <span class=<span class="st">"kw"</span>>return</span> suggested
+
+<span class=<span class="st">"cm"</span>># ── Test sur Modèle <span class="nb">1</span> (construit de zéro)</span>
+suggested_lr = <span class="fn">lr_range_test</span>(
+    build_fn = build_premium_model,
+    X_train  = d[&quot;X_train_premium_log&quot;],
+    y_train  = d[&quot;y_train_premium_log&quot;],
+)
+<span class=<span class="st">"kw"</span>>print</span>(f&quot;\n→ Compare avec le LR utilisé (<span class="nb">5e-4</span>) : {&<span class=<span class="st">"cm"</span>>#x27;OK proche&#x27; <span class=<span class="st">"kw"</span>>if</span> <span class="fn">abs</span>(np.<span class="fn">log10</span>(suggested_lr) - np.<span class="fn">log10</span>(<span class="nb">5e-4</span>)) &lt; <span class="nb">1</span> <span class=<span class="st">"kw"</span>>else</span> &#x27;Ajuster le LR&#x27;}&quot;)</span>
+</pre></div>
+<div class="ot">&lt;Figure size 900x400 with 1 Axes&gt;</div>
+<div class="ot">LR suggéré : 1.00e-07
+
+→ Compare avec le LR utilisé (5e-4) : Ajuster le LR</div>
+<div class="mc"><hr>
+<h2>7. Courbes d'entraînement — diagnostic</h2>
+<h3>Guide de lecture</h3>
+<table><tr><th>Symptôme</th><th>Diagnostic</th><th>Action</th></tr><tr><td><code>val_loss</code> ≫ <code>train_loss</code>, écart croissant</td><td><strong>Overfitting</strong></td><td>↑ Dropout, ↑ L2, ↓ capacité</td></tr><tr><td>Les deux loss stagnent tôt</td><td><strong>Underfitting</strong></td><td>↑ capacité, ↓ L2, ↓ LR</td></tr><tr><td><code>val_loss</code> spike puis remonte</td><td>LR trop élevé</td><td>↓ LR initial</td></tr><tr><td>Plateau long puis descente</td><td>ReduceLR a déclenché</td><td>Normal — continuer</td></tr><tr><td><code>val_loss</code> ≈ <code>train_loss</code></td><td>Bon équilibre biais/variance</td><td>✓</td></tr></table></div>
+<div class="cc"><pre class="cb"><span class="fn">plot_training_history</span>(history_log,    model_name=&quot;Modèle <span class="nb">1</span> — Premium log1p&quot;,  out_dir=PLOTS_DIR)
+<span class="fn">plot_training_history</span>(history_direct, model_name=&quot;Modèle <span class="nb">2</span> — Premium direct&quot;, out_dir=PLOTS_DIR)
+</pre></div>
+<div class="ot">Courbes sauvegardées : ../outputs/plots/training_curves_modèle_1_—_premium_log1p.png</div>
+<div class="ot">&lt;Figure size 1200x400 with 2 Axes&gt;</div>
+<div class="ot">Courbes sauvegardées : ../outputs/plots/training_curves_modèle_2_—_premium_direct.png</div>
+<div class="ot">&lt;Figure size 1200x400 with 2 Axes&gt;</div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"cm"</span>># ── Résumé quantitatif des entraînements</span>
+<span class=<span class="st">"kw"</span>>print</span>(f&quot;{&<span class=<span class="st">"cm"</span>>#x27;Modèle&#x27;:&lt;<span class="nb">28</span>} {&#x27;Epochs&#x27;:&lt;<span class="nb">8</span>} {&#x27;Best val_loss&#x27;:&lt;<span class="nb">16</span>} {&#x27;Final train_loss&#x27;}&quot;)</span>
+<span class=<span class="st">"kw"</span>>print</span>(&quot;─&quot; * <span class="nb">65</span>)
+<span class=<span class="st">"kw"</span>>for</span> name, h <span class=<span class="st">"kw"</span>>in</span> [(&quot;M1 — Premium log1p&quot;, history_log), (&quot;M2 — Premium direct&quot;, history_direct)]:
+    best_val = <span class="fn">min</span>(h.history[&quot;val_loss&quot;])
+    final_tr = h.history[&quot;loss&quot;][-<span class="nb">1</span>]
+    n_ep     = <span class="fn">len</span>(h.history[&quot;loss&quot;])
+    <span class=<span class="st">"kw"</span>>print</span>(f&quot;  {name:&lt;<span class="nb">26</span>} {n_ep:&lt;<span class="nb">8</span>} {best_val:&lt;<span class="nb">16.</span>5f} {final_tr:.5f}&quot;)
+
+<span class=<span class="st">"kw"</span>>print</span>(&quot;\n→ Un écart important entre val_loss et train_loss indique de l&<span class=<span class="st">"cm"</span>>#x27;overfitting.&quot;)</span>
+<span class=<span class="st">"kw"</span>>print</span>(&quot;  EarlyStopping a restauré les poids du meilleur epoch.&quot;)
+</pre></div>
+<div class="ot">Modèle                       Epochs   Best val_loss    Final train_loss
+─────────────────────────────────────────────────────────────────
+  M1 — Premium log1p         50       0.16640          0.76041
+  M2 — Premium direct        50       12204.91113      13167.98730
+
+→ Un écart important entre val_loss et train_loss indique de l&#x27;overfitting.
+  EarlyStopping a restauré les poids du meilleur epoch.</div>
+<div class="mc"><hr>
+<h2>8. Évaluation actuarielle</h2>
+<blockquote>Toutes les métriques sont calculées sur l'<strong>échelle originale</strong> (euros), après inversion de la transformation.</blockquote>
+<h3>Métriques</h3>
+<table><tr><th>Métrique</th><th>Formule</th><th>Interprétation actuarielle</th></tr><tr><td><strong>MAE</strong></td><td>E\</td><td>ŷ − y\</td><td></td><td>Erreur moyenne en euros — interprétable par un comité produit</td></tr><tr><td><strong>RMSE</strong></td><td>√MSE</td><td>Sensible aux sinistres importants — pertinent pour la queue de distribution</td></tr><tr><td><strong>R²</strong></td><td>1 − SS_res/SS_tot</td><td>Part de variance expliquée — 1 = parfait, 0 = modèle nul</td></tr><tr><td><strong>MAPE</strong></td><td>E\</td><td>ŷ−y\</td><td>/y × 100</td><td>Erreur relative — bon pour comparer des portefeuilles de taille différente</td></tr><tr><td><strong>Gini</strong></td><td>2·AUC(Lorenz)−1</td><td><strong>Pouvoir discriminant</strong> — Gini > 0.30 = bon modèle de tarification</td></tr></table></div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"cm"</span>># ── Prédictions à l&#x27;échelle originale</span>
+y_pred_log    = <span class="fn">predict_real_scale</span>(model_log,    d[&quot;X_test_premium_log&quot;],    inverse_fn=np.expm1)
+y_pred_direct = <span class="fn">predict_real_scale</span>(model_direct, d[&quot;X_test_premium_direct&quot;], inverse_fn=<span class=<span class="st">"kw"</span>>lambda</span> x: x)
+
+<span class=<span class="st">"cm"</span>># ── Vérités terrain à l&#x27;échelle originale</span>
+y_true = np.<span class="fn">expm1</span>(d[&quot;y_test_premium_log&quot;])   <span class=<span class="st">"cm"</span>># identique pour les <span class="fn">deux</span>(même split)</span>
+
+<span class=<span class="st">"cm"</span>># ── Métriques</span>
+m1 = <span class="fn">compute_regression_metrics</span>(y_true, y_pred_log)
+m2 = <span class="fn">compute_regression_metrics</span>(y_true, y_pred_direct)
+
+<span class="fn">print_metrics</span>(m1, &quot;Modèle <span class="nb">1</span> — Premium log1p&quot;)
+<span class="fn">print_metrics</span>(m2, &quot;Modèle <span class="nb">2</span> — Premium direct&quot;)
+</pre></div>
+<div class="ot">==================================================
+  Modèle 1 — Premium log1p
+==================================================
+  MAE   : 80.17
+  RMSE  : 126.16
+  R²    : 0.1671
+  MAPE  : 24.26%
+  Gini  : 0.1260
+==================================================
+
+
+==================================================
+  Modèle 2 — Premium direct
+==================================================
+  MAE   : 70.72
+  RMSE  : 106.43
+  R²    : 0.4073
+  MAPE  : 25.85%
+  Gini  : 0.1595
+==================================================</div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"cm"</span>># ── Graphiques réel vs prédit + distribution des erreurs</span>
+<span class="fn">plot_predictions</span>(y_true, y_pred_log,    &quot;M1 — Premium log1p&quot;,  out_dir=PLOTS_DIR)
+<span class="fn">plot_predictions</span>(y_true, y_pred_direct, &quot;M2 — Premium direct&quot;, out_dir=PLOTS_DIR)
+</pre></div>
+<div class="ot">Graphique sauvegardé : ../outputs/plots/predictions_m1_—_premium_log1p.png</div>
+<div class="ot">&lt;Figure size 1200x500 with 2 Axes&gt;</div>
+<div class="ot">Graphique sauvegardé : ../outputs/plots/predictions_m2_—_premium_direct.png</div>
+<div class="ot">&lt;Figure size 1200x500 with 2 Axes&gt;</div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"cm"</span>># ── Courbes de Lorenz + Gini pour les deux modèles</span>
+<span class=<span class="st">"kw"</span>>def</span> <span class="fn">plot_lorenz</span>(y_true, y_pred, title, ax, color=&quot;<span class=<span class="st">"cm"</span>>#4A90D9&quot;):</span>
+    order    = np.<span class="fn">argsort</span>(y_pred)
+    y_sorted = y_true[order]
+    n        = <span class="fn">len</span>(y_true)
+    cumx     = np.<span class="fn">linspace</span>(<span class="nb">0</span>, <span class="nb">1</span>, n)
+    cumy     = np.<span class="fn">cumsum</span>(y_sorted) / np.<span class="fn">sum</span>(y_sorted)
+    gini     = <span class="fn">float</span>(<span class="nb">1</span> - <span class="nb">2</span> * np.<span class="fn">trapz</span>(cumy, cumx))
+    ax.<span class="fn">plot</span>(cumx, cumy, linewidth=<span class="nb">2</span>, color=color, label=f&quot;Lorenz (Gini = {gini:.3f})&quot;)
+    ax.<span class="fn">plot</span>([<span class="nb">0</span>, <span class="nb">1</span>], [<span class="nb">0</span>, <span class="nb">1</span>], &quot;k--&quot;, linewidth=<span class="nb">1</span>, alpha=<span class="nb">0.5</span>, label=&quot;Égalité parfaite&quot;)
+    ax.<span class="fn">fill_between</span>(cumx, cumx, cumy, alpha=<span class="nb">0.12</span>, color=color)
+    ax.<span class="fn">set_xlabel</span>(&quot;Fraction de <span class="fn">contrats</span>(triés par prime prédite)&quot;)
+    ax.<span class="fn">set_ylabel</span>(&quot;Fraction des primes réelles cumulées&quot;)
+    ax.<span class="fn">set_title</span>(title); ax.<span class="fn">legend</span>(); ax.<span class="fn">grid</span>(<span class=<span class="st">"kw"</span>>True</span>, alpha=<span class="nb">0.3</span>)
+    <span class=<span class="st">"kw"</span>>return</span> gini
+
+fig, axes = plt.<span class="fn">subplots</span>(<span class="nb">1</span>, <span class="nb">2</span>, figsize=(<span class="nb">13</span>, <span class="nb">5</span>))
+g1 = <span class="fn">plot_lorenz</span>(y_true, y_pred_log,    &quot;M1 — Premium log1p&quot;,  axes[<span class="nb">0</span>], &quot;<span class=<span class="st">"cm"</span>>#4A90D9&quot;)</span>
+g2 = <span class="fn">plot_lorenz</span>(y_true, y_pred_direct, &quot;M2 — Premium direct&quot;, axes[<span class="nb">1</span>], &quot;<span class=<span class="st">"cm"</span>>#FF8C42&quot;)</span>
+plt.<span class="fn">suptitle</span>(&quot;Courbes de Lorenz — pouvoir discriminant&quot;, fontsize=<span class="nb">12</span>, fontweight=&quot;bold&quot;)
+plt.<span class="fn">tight_layout</span>()
+plt.<span class="fn">savefig</span>(f&quot;{PLOTS_DIR}/lorenz_curves.png&quot;, dpi=<span class="nb">150</span>, bbox_inches=&quot;tight&quot;)
+plt.<span class="fn">show</span>()
+<span class=<span class="st">"kw"</span>>print</span>(f&quot;Gini M1 (log)    : {g1:.4f}&quot;)
+<span class=<span class="st">"kw"</span>>print</span>(f&quot;Gini M2 (direct) : {g2:.4f}&quot;)
+<span class=<span class="st">"kw"</span>>print</span>(&quot;Gini &gt; <span class="nb">0.30</span> = bon pouvoir discriminant actuariel&quot;)
+</pre></div>
+<div class="ot">&lt;Figure size 1300x500 with 2 Axes&gt;</div>
+<div class="ot">Gini M1 (log)    : 0.1260
+Gini M2 (direct) : 0.1595
+Gini &gt; 0.30 = bon pouvoir discriminant actuariel</div>
+<div class="mc"><hr>
+<h2>9. Comparaison M1 vs M2 — log1p ou direct ?</h2>
+<blockquote>Les deux modèles prédisent la même chose (la prime) mais avec des approches différentes.  </blockquote>
+<blockquote>Cette section aide à choisir lequel déployer.</blockquote></div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"cm"</span>># ── Tableau comparatif consolidé</span>
+df_comp = pd.DataFrame({&quot;M1 — log1p&quot;: m1, &quot;M2 — direct&quot;: m2}).T
+df_comp = df_comp[[&quot;mae&quot;, &quot;rmse&quot;, &quot;r2&quot;, &quot;mape&quot;, &quot;gini&quot;]].<span class="fn">round</span>(<span class="nb">4</span>)
+<span class=<span class="st">"kw"</span>>print</span>(df_comp.<span class="fn">to_string</span>())
+<span class=<span class="st">"kw"</span>>print</span>()
+
+<span class=<span class="st">"cm"</span>># Quel modèle gagne sur chaque métrique ?</span>
+winner = {}
+<span class=<span class="st">"kw"</span>>for</span> metric <span class=<span class="st">"kw"</span>>in</span> [&quot;mae&quot;, &quot;rmse&quot;, &quot;mape&quot;]:    <span class=<span class="st">"cm"</span>># lower is better</span>
+    winner[metric] = &quot;M1&quot; <span class=<span class="st">"kw"</span>>if</span> m1[metric] &lt; m2[metric] <span class=<span class="st">"kw"</span>>else</span> &quot;M2&quot;
+<span class=<span class="st">"kw"</span>>for</span> metric <span class=<span class="st">"kw"</span>>in</span> [&quot;r2&quot;, &quot;gini&quot;]:             <span class=<span class="st">"cm"</span>># higher is better</span>
+    winner[metric] = &quot;M1&quot; <span class=<span class="st">"kw"</span>>if</span> m1[metric] &gt; m2[metric] <span class=<span class="st">"kw"</span>>else</span> &quot;M2&quot;
+
+<span class=<span class="st">"kw"</span>>print</span>(&quot;Meilleur modèle par métrique :&quot;)
+<span class=<span class="st">"kw"</span>>for</span> k, v <span class=<span class="st">"kw"</span>>in</span> winner.<span class="fn">items</span>():
+    delta = <span class="fn">abs</span>(m1[k] - m2[k])
+    <span class=<span class="st">"kw"</span>>print</span>(f&quot;  {k.<span class="fn">upper</span>():&lt;<span class="nb">6</span>} → {v}  (Δ = {delta:.4f})&quot;)
+</pre></div>
+<div class="ot">mae      rmse      r2     mape    gini
+M1 — log1p   80.1746  126.1587  0.1671  24.2643  0.1260
+M2 — direct  70.7228  106.4271  0.4073  25.8502  0.1595
+
+Meilleur modèle par métrique :
+  MAE    → M2  (Δ = 9.4518)
+  RMSE   → M2  (Δ = 19.7317)
+  MAPE   → M1  (Δ = 1.5859)
+  R2     → M2  (Δ = 0.2402)
+  GINI   → M2  (Δ = 0.0335)</div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"cm"</span>># ── Distribution des erreurs relatives par décile de prime</span>
+deciles = pd.<span class="fn">qcut</span>(y_true, <span class="nb">10</span>, labels=<span class=<span class="st">"kw"</span>>False</span>)
+
+fig, axes = plt.<span class="fn">subplots</span>(<span class="nb">1</span>, <span class="nb">2</span>, figsize=(<span class="nb">13</span>, <span class="nb">5</span>))
+<span class=<span class="st">"kw"</span>>for</span> ax, y_pred, title, color <span class=<span class="st">"kw"</span>>in</span> [
+    (axes[<span class="nb">0</span>], y_pred_log,    &quot;M1 — log1p&quot;, &quot;<span class=<span class="st">"cm"</span>>#4A90D9&quot;),</span>
+    (axes[<span class="nb">1</span>], y_pred_direct, &quot;M2 — direct&quot;, &quot;<span class=<span class="st">"cm"</span>>#FF8C42&quot;),</span>
+]:
+    err_pct = (y_pred - y_true) / np.<span class="fn">maximum</span>(y_true, <span class="nb">1e-6</span>) * <span class="nb">100</span>
+    df_dec  = pd.DataFrame({&quot;decile&quot;: deciles, &quot;err&quot;: err_pct, &quot;true&quot;: y_true})
+    agg     = df_dec.<span class="fn">groupby</span>(&quot;decile&quot;).<span class="fn">agg</span>(
+        mean_err = (&quot;err&quot;,  &quot;mean&quot;),
+        p25      = (&quot;err&quot;,  <span class=<span class="st">"kw"</span>>lambda</span> x: x.<span class="fn">quantile</span>(<span class="nb">0.25</span>)),
+        p75      = (&quot;err&quot;,  <span class=<span class="st">"kw"</span>>lambda</span> x: x.<span class="fn">quantile</span>(<span class="nb">0.75</span>)),
+        mean_true= (&quot;true&quot;, &quot;mean&quot;),
+    )
+    ax.<span class="fn">bar</span>(agg.index, agg[&quot;mean_err&quot;], alpha=<span class="nb">0.7</span>, color=color, label=&quot;Erreur relative moyenne&quot;)
+    ax.<span class="fn">fill_between</span>(agg.index, agg[&quot;p25&quot;], agg[&quot;p75&quot;], alpha=<span class="nb">0.2</span>, color=color, label=&quot;IQR [<span class="nb">25</span>-<span class="nb">75</span>]&quot;)
+    ax.<span class="fn">axhline</span>(<span class="nb">0</span>, color=&quot;red&quot;, linewidth=<span class="nb">1</span>, linestyle=&quot;--&quot;)
+    ax.<span class="fn">set_xlabel</span>(&quot;Décile de prime réelle&quot;); ax.<span class="fn">set_ylabel</span>(&quot;Erreur <span class="fn">relative</span>(%)&quot;)
+    ax.<span class="fn">set_title</span>(title); ax.<span class="fn">legend</span>(); ax.<span class="fn">grid</span>(<span class=<span class="st">"kw"</span>>True</span>, alpha=<span class="nb">0.3</span>)
+
+plt.<span class="fn">suptitle</span>(&quot;Biais par niveau de <span class="fn">prime</span>(déciles)&quot;, fontsize=<span class="nb">12</span>, fontweight=&quot;bold&quot;)
+plt.<span class="fn">tight_layout</span>()
+plt.<span class="fn">savefig</span>(f&quot;{PLOTS_DIR}/bias_by_decile.png&quot;, dpi=<span class="nb">150</span>, bbox_inches=&quot;tight&quot;)
+plt.<span class="fn">show</span>()
+<span class=<span class="st">"kw"</span>>print</span>(&quot;→ Un biais systématique sur les déciles élevés = sous-tarification des gros risques.&quot;)
+</pre></div>
+<div class="ot">&lt;Figure size 1300x500 with 2 Axes&gt;</div>
+<div class="ot">→ Un biais systématique sur les déciles élevés = sous-tarification des gros risques.</div>
+<div class="mc"><hr>
+<h2>10. Interprétabilité — SHAP</h2>
+<blockquote><strong>SHAP</strong> (SHapley Additive exPlanations) est basé sur la théorie des jeux coopératifs.  </blockquote>
+<blockquote>Chaque valeur SHAP = contribution marginale moyenne d'une feature, toutes coalitions confondues.</blockquote>
+<h3>Ce que SHAP apporte en tarification</h3>
+<table><tr><th>Output</th><th>Utilisation</th></tr><tr><td><strong>Beeswarm</strong></td><td>Quelles features ont le plus d'impact sur le portefeuille</td></tr><tr><td><strong>Bar plot</strong></td><td>Importance moyenne — synthèse pour un comité produit</td></tr><tr><td><strong>Dependence plot</strong></td><td>Effet non-linéaire d'une feature (invisible dans un GLM)</td></tr><tr><td><strong>Waterfall</strong></td><td>Explication individuelle — justifier une prime à un souscripteur</td></tr></table>
+<pre><code>pip install shap
+</code></pre></div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"kw"</span>>try</span>:
+    <span class=<span class="st">"kw"</span>>import</span> shap
+    SHAP_OK = <span class=<span class="st">"kw"</span>>True</span>
+    <span class=<span class="st">"kw"</span>>print</span>(f&quot;SHAP {shap.__version__} disponible&quot;)
+<span class=<span class="st">"kw"</span>>except</span> ImportError:
+    SHAP_OK = <span class=<span class="st">"kw"</span>>False</span>
+    <span class=<span class="st">"kw"</span>>print</span>(&quot;⚠ SHAP non installé — lance : pip install shap&quot;)
+</pre></div>
+<div class="ot">SHAP 0.49.1 disponible</div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"kw"</span>>if</span> SHAP_OK:
+    <span class=<span class="st">"cm"</span>># ── Background : <span class="nb">200</span> exemples représentatifs du train</span>
+    n_bg       = <span class="nb">200</span>
+    bg_idx     = np.random.<span class="fn">choice</span>(<span class="fn">len</span>(d[&quot;X_train_premium_log&quot;]), n_bg, replace=<span class=<span class="st">"kw"</span>>False</span>)
+    background = d[&quot;X_train_premium_log&quot;][bg_idx]
+
+    <span class=<span class="st">"cm"</span>># ── DeepExplainer sur le Modèle <span class="nb">1</span> (log)</span>
+    explainer = shap.DeepExplainer(model_log, background)
+
+    <span class=<span class="st">"cm"</span>># ── SHAP values sur <span class="nb">500</span> exemples du test</span>
+    X_sample  = d[&quot;X_test_premium_log&quot;][:<span class="nb">500</span>]
+    shap_vals = explainer.<span class="fn">shap_values</span>(X_sample)
+    <span class=<span class="st">"kw"</span>>if</span> <span class="fn">isinstance</span>(shap_vals, list):
+        shap_vals = shap_vals[<span class="nb">0</span>]
+
+    <span class=<span class="st">"kw"</span>>print</span>(f&quot;SHAP values shape : {shap_vals.shape}&quot;)
+    <span class=<span class="st">"kw"</span>>print</span>(f&quot;Background samples : {n_bg}&quot;)
+    <span class=<span class="st">"kw"</span>>print</span>(f&quot;Explained samples  : {X_sample.shape[<span class="nb">0</span>]}&quot;)
+</pre></div>
+<div class="ot">SHAP values shape : (500, 28, 1)
+Background samples : 200
+Explained samples  : 500</div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"kw"</span>>if</span> SHAP_OK:
+    <span class=<span class="st">"cm"</span>># ── Récupération des noms de features</span>
+    prep      = d[&quot;preprocessor_premium_log&quot;]
+    num_names = <span class="fn">list</span>(prep.transformers_[<span class="nb">0</span>][<span class="nb">2</span>])
+    ohe       = prep.transformers_[<span class="nb">1</span>][<span class="nb">1</span>].named_steps[&quot;onehot&quot;]
+    cat_names = <span class="fn">list</span>(ohe.<span class="fn">get_feature_names_out</span>(prep.transformers_[<span class="nb">1</span>][<span class="nb">2</span>]))
+    feature_names = num_names + cat_names
+    <span class=<span class="st">"kw"</span>>print</span>(f&quot;Nombre de features : {<span class="fn">len</span>(feature_names)}&quot;)
+</pre></div>
+<div class="ot">Nombre de features : 28</div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"kw"</span>>if</span> SHAP_OK:
+    <span class=<span class="st">"cm"</span>># ── Beeswarm — impact individuel de chaque feature</span>
+    plt.<span class="fn">figure</span>(figsize=(<span class="nb">10</span>, <span class="nb">8</span>))
+    shap.<span class="fn">summary_plot</span>(shap_vals, X_sample, feature_names=feature_names, show=<span class=<span class="st">"kw"</span>>False</span>)
+    plt.<span class="fn">title</span>(&quot;SHAP Beeswarm — M1 (Premium log1p)&quot;, fontsize=<span class="nb">12</span>)
+    plt.<span class="fn">tight_layout</span>()
+    plt.<span class="fn">savefig</span>(f&quot;{PLOTS_DIR}/shap_beeswarm.png&quot;, dpi=<span class="nb">150</span>, bbox_inches=&quot;tight&quot;)
+    plt.<span class="fn">show</span>()
+    <span class=<span class="st">"kw"</span>>print</span>(&quot;→ Chaque point = un contrat. Position horizontale = impact sur la prédiction.&quot;)
+    <span class=<span class="st">"kw"</span>>print</span>(&quot;  Couleur = valeur de la <span class="fn">feature</span>(rouge = élevée, bleu = faible).&quot;)
+</pre></div>
+<div class="ot">&lt;Figure size 1000x800 with 0 Axes&gt;</div>
+<div class="ot">&lt;Figure size 1150x660 with 1 Axes&gt;</div>
+<div class="ot">→ Chaque point = un contrat. Position horizontale = impact sur la prédiction.
+  Couleur = valeur de la feature (rouge = élevée, bleu = faible).</div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"kw"</span>>if</span> SHAP_OK:
+    <span class=<span class="st">"cm"</span>># ── Bar plot — importance moyenne <span class="fn">absolue</span>(synthèse portefeuille)</span>
+    plt.<span class="fn">figure</span>(figsize=(<span class="nb">9</span>, <span class="nb">6</span>))
+    shap.<span class="fn">summary_plot</span>(shap_vals, X_sample, feature_names=feature_names,
+                      plot_type=&quot;bar&quot;, show=<span class=<span class="st">"kw"</span>>False</span>)
+    plt.<span class="fn">title</span>(&quot;SHAP Importance moyenne — M1 (Premium log1p)&quot;, fontsize=<span class="nb">12</span>)
+    plt.<span class="fn">tight_layout</span>()
+    plt.<span class="fn">savefig</span>(f&quot;{PLOTS_DIR}/shap_importance.png&quot;, dpi=<span class="nb">150</span>, bbox_inches=&quot;tight&quot;)
+    plt.<span class="fn">show</span>()
+</pre></div>
+<div class="ot">&lt;Figure size 900x600 with 0 Axes&gt;</div>
+<div class="ot">&lt;Figure size 1150x660 with 1 Axes&gt;</div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"kw"</span>>print</span>(&quot;SHAP shape:&quot;, np.<span class="fn">shape</span>(shap_vals))
+<span class=<span class="st">"kw"</span>>print</span>(&quot;X shape:&quot;, X_sample.shape)</pre></div>
+<div class="ot">SHAP shape: (500, 28, 1)
+X shape: (500, 28)</div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"kw"</span>>if</span> SHAP_OK:
+    <span class=<span class="st">"cm"</span>># ── Dependence plot — effet non-linéaire de la feature la plus importante</span>
+    top_idx     = np.<span class="fn">argmax</span>(np.<span class="fn">abs</span>(shap_vals).<span class="fn">mean</span>(axis=<span class="nb">0</span>))
+    top_feature = feature_names[top_idx]
+    <span class=<span class="st">"kw"</span>>print</span>(f&quot;Feature la plus importante : &<span class=<span class="st">"cm"</span>>#x27;{top_feature}&#x27; (index {top_idx})&quot;)</span>
+    <span class=<span class="st">"kw"</span>>print</span>(&quot;→ Le dependence plot révèle l&<span class=<span class="st">"cm"</span>>#x27;effet non-linéaire de cette feature.&quot;)</span>
+    <span class=<span class="st">"kw"</span>>print</span>(&quot;  C&<span class=<span class="st">"cm"</span>>#x27;est ce qu&#x27;un GLM ne peut pas capturer sans spécification manuelle.&quot;)</span>
+
+    shap_vals_fixed = np.<span class="fn">squeeze</span>(shap_vals)
+
+    shap.<span class="fn">dependence_plot</span>(
+        top_idx,
+        shap_vals_fixed,
+        X_sample,
+        feature_names=feature_names,
+        interaction_index=<span class=<span class="st">"kw"</span>>None</span>,  <span class=<span class="st">"cm"</span>># 🔥 évite bug SHAP</span>
+        show=<span class=<span class="st">"kw"</span>>False</span>
+    )
+
+    plt.<span class="fn">title</span>(f&quot;SHAP Dependence — {top_feature}&quot;, fontsize=<span class="nb">11</span>)
+    plt.<span class="fn">tight_layout</span>()
+    plt.<span class="fn">savefig</span>(f&quot;{PLOTS_DIR}/shap_dependence.png&quot;, dpi=<span class="nb">150</span>)
+    plt.<span class="fn">show</span>()
+</pre></div>
+<div class="ot">Feature la plus importante : &#x27;has_lapsed&#x27; (index 22)
+→ Le dependence plot révèle l&#x27;effet non-linéaire de cette feature.
+  C&#x27;est ce qu&#x27;un GLM ne peut pas capturer sans spécification manuelle.</div>
+<div class="ot">&lt;Figure size 600x500 with 1 Axes&gt;</div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"kw"</span>>if</span> SHAP_OK:
+    <span class=<span class="st">"cm"</span>># ── Waterfall — explication d&#x27;un contrat individuel</span>
+    <span class=<span class="st">"cm"</span>># Utile pour justifier une prime à un souscripteur ou à un régulateur</span>
+    idx_explain  = <span class="nb">0</span>   <span class=<span class="st">"cm"</span>># ← changer l&#x27;index pour expliquer un autre contrat</span>
+    base_val     = explainer.expected_value
+    <span class=<span class="st">"kw"</span>>if</span> <span class="fn">hasattr</span>(base_val, &quot;__len__&quot;):
+        base_val = <span class="fn">float</span>(base_val[<span class="nb">0</span>])
+    <span class=<span class="st">"kw"</span>>else</span>:
+        base_val = <span class="fn">float</span>(base_val)
+
+    prime_predite = <span class="fn">float</span>(np.<span class="fn">expm1</span>(model_log.<span class="fn">predict</span>(X_sample[[idx_explain]], verbose=<span class="nb">0</span>)[<span class="nb">0</span>]))
+    <span class=<span class="st">"kw"</span>>print</span>(f&quot;Contrat <span class=<span class="st">"cm"</span>>#{idx_explain}&quot;)</span>
+    <span class=<span class="st">"kw"</span>>print</span>(f&quot;  Prime prédite (log → exp) : {prime_predite:.2f} €&quot;)
+    <span class=<span class="st">"kw"</span>>print</span>(f&quot;  Prime réelle              : {<span class="fn">float</span>(np.<span class="fn">expm1</span>(d[&<span class=<span class="st">"cm"</span>>#x27;y_test_premium_log&#x27;][idx_explain])):.2f} €&quot;)</span>
+
+    shap.plots.<span class="fn">waterfall</span>(
+        shap.Explanation(
+            values        = np.<span class="fn">squeeze</span>(shap_vals[idx_explain]), 
+            base_values   = base_val,
+            data          = X_sample[idx_explain],
+            feature_names = feature_names,
+        ),
+        show=<span class=<span class="st">"kw"</span>>False</span>,
+    )
+    plt.<span class="fn">title</span>(f&quot;Explication individuelle — contrat <span class=<span class="st">"cm"</span>>#{idx_explain}&quot;, fontsize=<span class="nb">11</span>)</span>
+    plt.<span class="fn">tight_layout</span>()
+    plt.<span class="fn">savefig</span>(f&quot;{PLOTS_DIR}/shap_waterfall.png&quot;, dpi=<span class="nb">150</span>, bbox_inches=&quot;tight&quot;)
+    plt.<span class="fn">show</span>()
+</pre></div>
+<div class="ot">Contrat #0
+  Prime prédite (log → exp) : 355.47 €
+  Prime réelle              : 577.60 €</div>
+<div class="ot">&lt;Figure size 800x650 with 3 Axes&gt;</div>
+<div class="mc"><hr>
+<h2>11. Sauvegarde & inférence production</h2>
+<blockquote>En production, <strong>deux artefacts sont indissociables</strong> :</blockquote>
+<blockquote>- Le modèle <code>.keras</code></blockquote>
+<blockquote>- Le <code>preprocessor.joblib</code> fitté sur les données d'entraînement</blockquote>
+>
+<blockquote>Sans le preprocessor, le modèle ne peut pas prédire (les colonnes seraient mal encodées/scalées).</blockquote></div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"kw"</span>>import</span> joblib
+
+<span class=<span class="st">"cm"</span>># ── Sauvegarde des deux modèles</span>
+<span class="fn">save_model</span>(model_log,    &quot;model_premium_log&quot;,    out_dir=MODELS_DIR)
+<span class="fn">save_model</span>(model_direct, &quot;model_premium_direct&quot;, out_dir=MODELS_DIR)
+
+<span class=<span class="st">"cm"</span>># ── Sauvegarde des preprocessors associés</span>
+joblib.<span class="fn">dump</span>(
+    d[&quot;preprocessor_premium_log&quot;],
+    os.path.<span class="fn">join</span>(PROCESSED_DIR, &quot;preprocessor_premium_log.joblib&quot;)
+)
+joblib.<span class="fn">dump</span>(
+    d[&quot;preprocessor_premium_direct&quot;],
+    os.path.<span class="fn">join</span>(PROCESSED_DIR, &quot;preprocessor_premium_direct.joblib&quot;)
+)
+<span class=<span class="st">"kw"</span>>print</span>(&quot;✓ Modèles sauvegardés :&quot;, MODELS_DIR)
+<span class=<span class="st">"kw"</span>>print</span>(&quot;✓ Preprocessors sauvegardés :&quot;, PROCESSED_DIR)
+</pre></div>
+<div class="ot">Modèle sauvegardé : ../outputs/models/model_premium_log.keras
+Modèle sauvegardé : ../outputs/models/model_premium_direct.keras
+✓ Modèles sauvegardés : ../outputs/models
+✓ Preprocessors sauvegardés : ../data/processed</div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"cm"</span>># ── Inférence production — rechargement depuis le disque</span>
+<span class=<span class="st">"kw"</span>>from</span> src.utils.helpers <span class=<span class="st">"kw"</span>>import</span> load_model
+<span class=<span class="st">"kw"</span>>from</span> src.preprocessing.preprocess <span class=<span class="st">"kw"</span>>import</span> preprocess_new_data
+
+model_loaded = <span class="fn">load_model</span>(&quot;model_premium_log&quot;, out_dir=MODELS_DIR)
+prep_loaded  = joblib.<span class="fn">load</span>(os.path.<span class="fn">join</span>(PROCESSED_DIR, &quot;preprocessor_premium_log.joblib&quot;))
+
+<span class=<span class="st">"cm"</span>># Simuler <span class="nb">10</span> nouveaux <span class="fn">contrats</span>(on prend les <span class="nb">10</span> premiers du dataset)</span>
+df_new = <span class="fn">engineer_features</span>(<span class="fn">clean_data</span>(<span class="fn">load_data</span>(DATA_PATH))).<span class="fn">head</span>(<span class="nb">10</span>)
+X_new  = <span class="fn">preprocess_new_data</span>(df_new, prep_loaded)
+preds  = <span class="fn">predict_real_scale</span>(model_loaded, X_new, inverse_fn=np.expm1)
+
+result = pd.DataFrame({&quot;Prime_predite_M1&quot;: preds.<span class="fn">round</span>(<span class="nb">2</span>)})
+<span class=<span class="st">"kw"</span>>if</span> &quot;Premium&quot; <span class=<span class="st">"kw"</span>>in</span> df_new.columns:
+    result.<span class="fn">insert</span>(<span class="nb">0</span>, &quot;Prime_reelle&quot;, df_new[&quot;Premium&quot;].values)
+    result[&quot;Erreur_%&quot;] = (
+        (result[&quot;Prime_predite_M1&quot;] - result[&quot;Prime_reelle&quot;])
+        / result[&quot;Prime_reelle&quot;].<span class="fn">clip</span>(lower=<span class="nb">1e-6</span>) * <span class="nb">100</span>
+    ).<span class="fn">round</span>(<span class="nb">2</span>)
+
+<span class=<span class="st">"kw"</span>>print</span>(result.<span class="fn">to_string</span>())
+</pre></div>
+<div class="ot">Modèle chargé : ../outputs/models/model_premium_log.keras
+   Prime_reelle  Prime_predite_M1  Erreur_%
+0        222.52        119.589996    -46.26
+1        213.78        118.220001    -44.70
+2        214.84        114.489998    -46.71
+3        216.99        112.230003    -48.28
+4        213.70        114.919998    -46.22
+5        215.83        113.769997    -47.29
+6        380.20        223.940002    -41.10
+7        393.50        226.880005    -42.34
+8        393.50        230.089996    -41.53
+9        395.47        234.190002    -40.78</div>
+<div class="mc"><hr>
+<h2>12. Limites & gouvernance</h2>
+<h3>Ce qu'un réseau de neurones ne peut pas faire seul</h3>
+<table><tr><th>Limite</th><th>Impact</th><th>Mitigation</th></tr><tr><td><strong>Boîte noire</strong></td><td>Régulateurs (ACPR, EIOPA) exigent des facteurs explicables</td><td>SHAP, relativity plots</td></tr><tr><td><strong>Discrimination indirecte</strong></td><td>Code postal → proxy ethnique / revenu</td><td>Test d'impact adverse, exclusion de proxies</td></tr><tr><td><strong>Extrapolation</strong></td><td>Nouveaux segments absents du train → prédictions non fiables</td><td>Monitoring du drift (PSI)</td></tr><tr><td><strong>Instabilité temporelle</strong></td><td>Inflation, mix produits évoluent</td><td>Ré-entraînement planifié, suivi S/P mensuel</td></tr></table>
+<h3>Checklist de gouvernance avant mise en production</h3>
+<pre><code>□ Documentation : architecture, hyperparamètres, période d&#x27;entraînement
+□ Rapport de validation sur jeu de test holdout (cette section)
+□ Outputs SHAP inclus dans le dossier de validation
+□ Test de discrimination indirecte (features protégées)
+□ Pipeline de monitoring : drift input (PSI), drift output (S/P)
+□ Procédure de ré-entraînement planifiée (ex. annuelle)
+□ Validation par le comité modèles
+</code></pre></div>
+<div class="cc"><pre class="cb"><span class=<span class="st">"cm"</span>># ── Résumé final</span>
+<span class=<span class="st">"kw"</span>>print</span>(&quot;\n&quot; + &quot;=&quot;*<span class="nb">55</span>)
+<span class=<span class="st">"kw"</span>>print</span>(&quot;  RÉSUMÉ FINAL&quot;)
+<span class=<span class="st">"kw"</span>>print</span>(&quot;=&quot;*<span class="nb">55</span>)
+
+df_final = pd.DataFrame({
+    &quot;M1 — log1p&quot; : m1,
+    &quot;M2 — direct&quot;: m2,
+}).T[[&quot;mae&quot;, &quot;rmse&quot;, &quot;r2&quot;, &quot;mape&quot;, &quot;gini&quot;]].<span class="fn">round</span>(<span class="nb">4</span>)
+
+<span class=<span class="st">"kw"</span>>print</span>(df_final.<span class="fn">to_string</span>())
+<span class=<span class="st">"kw"</span>>print</span>(&quot;\nGini &gt; <span class="nb">0.30</span> = bon pouvoir discriminant actuariel&quot;)
+<span class=<span class="st">"kw"</span>>print</span>(&quot;\nCritère de choix :&quot;)
+<span class=<span class="st">"kw"</span>>print</span>(&quot;  → Portefeuille hétérogène (primes variées) : préférer M1 (log)&quot;)
+<span class=<span class="st">"kw"</span>>print</span>(&quot;  → Priorité aux gros contrats              : préférer M2 (direct)&quot;)
+<span class=<span class="st">"kw"</span>>print</span>(&quot;  → Déployer celui avec le meilleur Gini sur ton jeu de test&quot;)
+</pre></div>
+<div class="ot">=======================================================
+  RÉSUMÉ FINAL
+=======================================================
+                 mae      rmse      r2     mape    gini
+M1 — log1p   80.1746  126.1587  0.1671  24.2643  0.1260
+M2 — direct  70.7228  106.4271  0.4073  25.8502  0.1595
+
+Gini &gt; 0.30 = bon pouvoir discriminant actuariel
+
+Critère de choix :
+  → Portefeuille hétérogène (primes variées) : préférer M1 (log)
+  → Priorité aux gros contrats              : préférer M2 (direct)
+  → Déployer celui avec le meilleur Gini sur ton jeu de test</div>
+  <div class="nb2">
+    <button class="btn" onclick="show(2)">&larr; Niveau 2</button>
+    <span class="pg">3 / 3</span>
+    <button class="btn" disabled>Fin</button>
+  </div>
+</div>
+<script>
+function show(n) {
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.nt').forEach(t => t.classList.remove('a1','a2','a3'));
+  document.getElementById('p'+n).classList.add('on');
+  document.querySelectorAll('.nt')[n-1].classList.add('a'+n);
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+</script>
+</body>
+</html>
