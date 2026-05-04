@@ -1,0 +1,25 @@
+model,model_type,target,split,metric,value
+NN,NeuralNetwork,Premium (€),train,best_epoch,93.0
+NN,NeuralNetwork,Premium (€),train,epochs_run,100.0
+NN,NeuralNetwork,Premium (€),train,loss_mse,11424.787109375
+NN,NeuralNetwork,Premium (€),train,mae,72.31117248535156
+NN,NeuralNetwork,Premium (€),train,val_loss_mse,10388.9140625
+NN,NeuralNetwork,Premium (€),train,val_mae,64.45340728759766
+NN,NeuralNetwork,Premium (€),test,mae,63.47098185582387
+NN,NeuralNetwork,Premium (€),test,rmse,98.4507684435738
+NN,NeuralNetwork,Premium (€),test,r2,0.4928039055863499
+NN,NeuralNetwork,Premium (€),test,mape,21.156590793146137
+NN,NeuralNetwork,Premium (€),test,gini,0.16089687784722084
+GLM,GLM_Tweedie,pure_premium (€/exposure),train,deviance,5163982.000547195
+GLM,GLM_Tweedie,pure_premium (€/exposure),train,null_deviance,5614477.143910341
+GLM,GLM_Tweedie,pure_premium (€/exposure),train,pseudo_r2_cs,0.006570071978650893
+GLM,GLM_Tweedie,pure_premium (€/exposure),train,aic,388449.0375421934
+GLM,GLM_Tweedie,pure_premium (€/exposure),train,bic_llf,388626.5705757567
+GLM,GLM_Tweedie,pure_premium (€/exposure),train,log_likelihood,-194205.5187710967
+GLM,GLM_Tweedie,pure_premium (€/exposure),train,n_iterations,16.0
+GLM,GLM_Tweedie,pure_premium (€/exposure),test,mae,248.86522757979367
+GLM,GLM_Tweedie,pure_premium (€/exposure),test,rmse,1228.037739902897
+GLM,GLM_Tweedie,pure_premium (€/exposure),test,r2,0.0014785397200740569
+GLM,GLM_Tweedie,pure_premium (€/exposure),test,mape_sinistres,100.97263008139545
+GLM,GLM_Tweedie,pure_premium (€/exposure),test,gini,0.2644687166768692
+GLM,GLM_Tweedie,pure_premium (€/exposure),test,pct_zero_claims,81.63990336791245

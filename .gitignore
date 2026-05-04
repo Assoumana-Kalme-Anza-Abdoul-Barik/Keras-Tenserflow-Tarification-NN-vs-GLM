@@ -15,3 +15,8 @@ data/processed/*
 
 # OS
 .DS_Store
+
+# Variables d'environnement
+.env
+.env.local
+.env.*.local

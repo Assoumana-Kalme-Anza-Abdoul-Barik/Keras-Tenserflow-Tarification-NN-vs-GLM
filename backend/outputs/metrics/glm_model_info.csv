@@ -1,0 +1,2 @@
+aic,bic,deviance,null_deviance,nobs,df_model,df_resid,family,var_power,link
+388449.0375421934,4206277.981674317,5163982.000547195,5614477.143910341,84444.0,18.0,84425.0,Tweedie,1.5,log

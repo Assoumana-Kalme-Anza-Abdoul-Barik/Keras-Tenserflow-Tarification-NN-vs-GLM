@@ -1,0 +1,26 @@
+[
+  {
+    "Tranche_Age": "26-35",
+    "Reel": 198.09,
+    "Pred_Tweedie": 201.43,
+    "Difference_%": 1.6861022767429068
+  },
+  {
+    "Tranche_Age": "36-50",
+    "Reel": 161.79,
+    "Pred_Tweedie": 152.07,
+    "Difference_%": -6.007787873168924
+  },
+  {
+    "Tranche_Age": "51-65",
+    "Reel": 120.78,
+    "Pred_Tweedie": 145.03,
+    "Difference_%": 20.07782745487663
+  },
+  {
+    "Tranche_Age": "65+",
+    "Reel": 103.8,
+    "Pred_Tweedie": 93.87,
+    "Difference_%": -9.566473988439295
+  }
+]
