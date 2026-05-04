@@ -48,13 +48,24 @@ def print_metrics(metrics: dict, label: str = "Modèle") -> None:
 
 # ── Sauvegarde métriques scalaires (JSON + CSV) ───────────────────────────────
 
+def _to_serializable(val):
+    """Convertit récursivement les types numpy en types Python natifs."""
+    if isinstance(val, dict):
+        return {k: _to_serializable(v) for k, v in val.items()}
+    if isinstance(val, (list, tuple)):
+        return [_to_serializable(v) for v in val]
+    if isinstance(val, (np.floating, np.integer)):
+        return val.item()
+    return val
+
+
 def save_metrics(metrics: dict, out_dir, stem: str) -> None:
     """
-    Sauvegarde les métriques scalaires en JSON et CSV.
+    Sauvegarde les métriques en JSON (complet) et CSV (valeurs scalaires uniquement).
 
     Produit :
-      {out_dir}/{stem}.json  — dict {mae, rmse, r2, mape, gini}
-      {out_dir}/{stem}.csv   — une ligne, colonnes = clés de metrics
+      {out_dir}/{stem}.json  — dict complet (nested autorisé)
+      {out_dir}/{stem}.csv   — une ligne avec les valeurs scalaires (int/float/bool/str)
     """
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -62,12 +73,16 @@ def save_metrics(metrics: dict, out_dir, stem: str) -> None:
     json_path = out_dir / f"{stem}.json"
     csv_path  = out_dir / f"{stem}.csv"
 
-    with open(json_path, "w") as f:
-        json.dump({k: float(v) for k, v in metrics.items()}, f, indent=2)
+    # JSON — structure complète
+    with open(json_path, "w", encoding="utf-8") as f:
+        json.dump(_to_serializable(metrics), f, indent=2, ensure_ascii=False)
 
-    pd.DataFrame([{k: float(v) for k, v in metrics.items()}]).to_csv(
-        csv_path, index=False
-    )
+    # CSV — seulement les scalaires de premier niveau
+    scalars = {
+        k: v for k, v in metrics.items()
+        if isinstance(v, (int, float, bool, str, np.floating, np.integer))
+    }
+    pd.DataFrame([scalars]).to_csv(csv_path, index=False)
 
     print(f"  Métriques → {json_path.name}  |  {csv_path.name}")
 

@@ -161,11 +161,18 @@ def step_train():
         mlflow.log_artifact(str(PLOTS_DIR / "training_curves.png"), artifact_path="plots")
 
         save_model(model, "model_premium_direct", out_dir=str(MODELS_DIR))
-        mlflow.keras.log_model(model, artifact_path="model")
 
         import shutil
         shutil.copy2(PROCESSED_DIR / "preprocessor_premium_direct.joblib",
                      MODELS_DIR / "preprocesseur.joblib")
+
+        # log_model avec signature pour éviter le warning MLflow
+        import mlflow.keras as mlflow_keras
+        signature = mlflow.models.infer_signature(
+            d["X_test"][:5].astype("float32"),
+            model.predict(d["X_test"][:5].astype("float32"), verbose=0),
+        )
+        mlflow_keras.log_model(model, name="model", signature=signature)
         mlflow.log_artifact(str(MODELS_DIR / "preprocesseur.joblib"), artifact_path="preprocessor")
 
         print(f"\n  MLflow run_id : {run.info.run_id}")
