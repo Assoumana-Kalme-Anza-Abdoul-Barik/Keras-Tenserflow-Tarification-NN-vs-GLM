@@ -41,24 +41,10 @@ METRICS_DIR   = BACKEND_DIR / "outputs" / "metrics"
 PREDS_DIR     = BACKEND_DIR / "data" / "processed" / "nn"
 
 # ── MLflow ────────────────────────────────────────────────────────────────────
-# Charge le .env si présent (python-dotenv), puis résout l'URI SQLite en absolu
 
-from dotenv import load_dotenv
-load_dotenv(BACKEND_DIR / ".env", override=False)
-
-def _resolve_mlflow_uri(raw: str) -> str:
-    """Transforme sqlite:///./relative en sqlite:////absolute pour éviter les
-    problèmes de cwd quand le script est lancé depuis un dossier quelconque."""
-    if raw.startswith("sqlite:///") and not raw.startswith("sqlite:////"):
-        rel = raw[len("sqlite:///"):]
-        abs_path = (BACKEND_DIR / rel).resolve()
-        return f"sqlite:///{abs_path}"
-    return raw
-
-_MLFLOW_URI        = _resolve_mlflow_uri(
-    os.getenv("MLFLOW_TRACKING_URI", f"sqlite:///{BACKEND_DIR / 'mlflow.db'}")
-)
-_MLFLOW_EXPERIMENT = os.getenv("MLFLOW_EXPERIMENT_NAME", "dma-2026-insurance-pricing")
+MLFLOW_DB          = BACKEND_DIR / "mlflow.db"          # chemin absolu garanti
+MLFLOW_URI         = f"sqlite:///{MLFLOW_DB}"
+MLFLOW_EXPERIMENT  = "dma-2026-insurance-pricing"
 
 # ── GPU Metal (Mac M2) ────────────────────────────────────────────────────────
 
@@ -94,10 +80,8 @@ def step_train():
     # Désactive l'autologging MLflow pour éviter le conflit avec le callback manuel
     mlflow.keras.autolog(disable=True)
 
-    mlflow.set_tracking_uri(_MLFLOW_URI)
-    mlflow.set_experiment(_MLFLOW_EXPERIMENT)
-    print(f"  MLflow tracking URI : {_MLFLOW_URI}")
-    print(f"  Experiment          : {_MLFLOW_EXPERIMENT}")
+    mlflow.set_tracking_uri(MLFLOW_URI)
+    mlflow.set_experiment(MLFLOW_EXPERIMENT)
 
     d = load_processed_data(str(PROCESSED_DIR))
 
@@ -192,9 +176,9 @@ def step_train():
         mlflow_keras.log_model(model, name="model", signature=signature)
         mlflow.log_artifact(str(MODELS_DIR / "preprocesseur.joblib"), artifact_path="preprocessor")
 
-        print(f"\n  MLflow run_id : {run.info.run_id}")
-        print(f"  Experiment   : {_MLFLOW_EXPERIMENT}")
-        print(f"  Tracking URI : {_MLFLOW_URI}")
+        print(f"\n  ✓ MLflow run enregistré : {run.info.run_id}")
+        print(f"  → Lance l'UI avec :")
+        print(f"    mlflow ui --backend-store-uri \"{MLFLOW_URI}\" --port 5000")
 
     # ── Sauvegarde locale JSON + CSV (inchangée) ─────────────────────────────
     save_history(history.history, out_dir=METRICS_DIR, stem="nn_history")
