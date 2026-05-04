@@ -8,26 +8,33 @@ Il n'est **pas** utilisé pour le GLM (statsmodels n'a pas de callbacks epoch).
 ## Démarrage rapide
 
 ```bash
-# 1. Entraîner le modèle (crée automatiquement un run MLflow)
+# 1. Entraîner le modèle — crée backend/mlflow.db et y enregistre le run
 cd backend/
 python src/main_nn.py train
 
-# 2. Lancer l'interface web
-mlflow ui --backend-store-uri ./mlruns --port 5000
+# 2. Lancer l'interface web (même répertoire backend/)
+mlflow ui --backend-store-uri sqlite:///./mlflow.db --port 5000
 # → http://localhost:5000
 ```
+
+> **Important** : toujours lancer `mlflow ui` depuis `backend/` avec `--backend-store-uri sqlite:///./mlflow.db`.  
+> Sans ce flag, MLflow cherche `./mlruns/` et ne trouve rien.
 
 ---
 
 ## Configuration (`.env`)
 
 ```ini
-MLFLOW_TRACKING_URI=./mlruns          # chemin local ou http://serveur:5000
+# SQLite recommandé par MLflow 3.x — chemin résolu en absolu automatiquement
+MLFLOW_TRACKING_URI=sqlite:///./mlflow.db
 MLFLOW_EXPERIMENT_NAME=dma-2026-insurance-pricing
 MLFLOW_RUN_NAME=nn_premium_direct
 ```
 
-Le `MLFLOW_TRACKING_URI` peut pointer vers un serveur MLflow distant :
+Le `.env` est chargé automatiquement par `main_nn.py` via `python-dotenv`.  
+Le script résout `sqlite:///./mlflow.db` en chemin absolu pour fonctionner quel que soit le répertoire courant.
+
+Pour un serveur MLflow distant :
 ```ini
 MLFLOW_TRACKING_URI=http://mon-serveur:5000
 ```
