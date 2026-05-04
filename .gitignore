@@ -26,10 +26,13 @@ env/
 
 # ------------------------------------------------------------
 # Variables d'environnement
+# Les fichiers .env de ce projet ne contiennent pas de secrets
+# (ports, chemins locaux, URLs localhost) → versionnés
 # ------------------------------------------------------------
-.env
-.env.local
-.env.*.local
+# .env               ← versionné (config backend sans secrets)
+# frontend/.env.local ← versionné (NEXT_PUBLIC_API_URL seulement)
+.env.production
+.env.*.secret
 
 # ------------------------------------------------------------
 # Données brutes et traitées (trop lourdes pour git)
@@ -81,6 +84,12 @@ backend/mlruns/
 # ------------------------------------------------------------
 .DS_Store
 Thumbs.db
+
+# ------------------------------------------------------------
+# Frontend Next.js
+# ------------------------------------------------------------
+frontend/.next/
+frontend/node_modules/
 
 # ------------------------------------------------------------
 # Divers

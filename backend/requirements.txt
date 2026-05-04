@@ -1,17 +1,35 @@
+# ============================================================
+# DMA 2026 — Dépendances Python (backend)
+# Python 3.12+ recommandé | testé sur macOS Apple Silicon
+# ============================================================
+
+# --- Deep Learning ----------------------------------------
+tensorflow-macos==2.16.2      # Apple Silicon (remplacer par tensorflow sur Linux/Windows)
+tensorflow-metal==1.2.0       # Accélération GPU Metal (Mac uniquement, supprimer sinon)
+keras==3.12.1
+
+# --- Machine Learning / Stats ----------------------------
+scikit-learn==1.8.0
+statsmodels==0.14.6
+shap==0.51.0
+
+# --- Data -------------------------------------------------
+pandas==2.3.3
+numpy>=1.26,<2.0              # numpy <2 requis pour tensorflow 2.16
+scipy==1.15.2
+pyarrow==23.0.1
+joblib==1.5.3
+
+# --- API --------------------------------------------------
+fastapi==0.111.0
+uvicorn[standard]==0.30.1
+pydantic==2.13.2
+python-dotenv==1.2.1
+
+# --- MLflow (tracking expériences) -----------------------
+mlflow==3.11.1
+
+# --- Notebooks / Visualisation (optionnel) ---------------
 jupyter
-numpy
-scipy
-pandas
 matplotlib
 seaborn
-scikit-learn
-tensorflow
-keras
-shap
-pyarrow
-mlflow
-statsmodels
-fastapi
-uvicorn[standard]
-python-dotenv
-joblib
