@@ -40,6 +40,11 @@ PLOTS_DIR     = BACKEND_DIR / "outputs" / "plots" / "nn"
 METRICS_DIR   = BACKEND_DIR / "outputs" / "metrics"
 PREDS_DIR     = BACKEND_DIR / "data" / "processed" / "nn"
 
+# ── MLflow ────────────────────────────────────────────────────────────────────
+
+_MLFLOW_URI        = os.getenv("MLFLOW_TRACKING_URI", str(BACKEND_DIR / "mlruns"))
+_MLFLOW_EXPERIMENT = os.getenv("MLFLOW_EXPERIMENT_NAME", "dma-2026-insurance-pricing")
+
 # ── GPU Metal (Mac M2) ────────────────────────────────────────────────────────
 
 def _setup_gpu():
@@ -68,47 +73,102 @@ def step_train():
     print("="*50)
     _setup_gpu()
 
+    import mlflow
+    import mlflow.keras
+    from mlflow.keras import MLflowCallback
+
+    mlflow.set_tracking_uri(_MLFLOW_URI)
+    mlflow.set_experiment(_MLFLOW_EXPERIMENT)
+
     d = load_processed_data(str(PROCESSED_DIR))
 
     model = build_model(input_dim=d["X_train"].shape[1])
     model.summary()
 
-    history = model.fit(
-        d["X_train"], d["y_train"],
-        validation_split = 0.2,
-        epochs           = 100,
-        batch_size       = 512,
-        callbacks        = get_callbacks(),
-        verbose          = 1,
-    )
+    with mlflow.start_run(run_name="nn_premium_direct") as run:
 
-    METRICS_DIR.mkdir(parents=True, exist_ok=True)
-    plot_training_history(history, out_dir=str(PLOTS_DIR))
+        # ── Hyperparamètres ─────────────────────────────────────────────────
+        mlflow.log_params({
+            "model_type":        "NeuralNetwork",
+            "target":            "Premium_EUR",
+            "input_dim":         int(d["X_train"].shape[1]),
+            "layers":            "128-64-32",
+            "activation":        "relu",
+            "output_activation": "softplus",
+            "dropout":           0.25,
+            "l2":                1e-4,
+            "batch_norm":        True,
+            "optimizer":         "Adam",
+            "learning_rate":     5e-4,
+            "amsgrad":           True,
+            "loss_function":     "MSE",
+            "epochs_max":        100,
+            "batch_size":        512,
+            "n_train":           int(d["X_train"].shape[0]),
+            "n_test":            int(d["X_test"].shape[0]),
+        })
 
-    # ── Historique d'entraînement → JSON + CSV ──────────────────────────────
+        # ── Entraînement (MLflowCallback logue loss/mae epoch par epoch) ────
+        history = model.fit(
+            d["X_train"], d["y_train"],
+            validation_split = 0.2,
+            epochs           = 100,
+            batch_size       = 512,
+            callbacks        = get_callbacks() + [MLflowCallback(run=run)],
+            verbose          = 1,
+        )
+
+        h = history.history
+        best_epoch = int(np.argmin(h["val_loss"])) + 1
+
+        # ── Métriques sur le jeu de test ────────────────────────────────────
+        y_pred  = predict(model, d["X_test"])
+        metrics = compute_metrics(d["y_test"], y_pred)
+        print_metrics(metrics, label="NN — Jeu de test")
+
+        mlflow.log_metrics({
+            "test_mae":        float(metrics["mae"]),
+            "test_rmse":       float(metrics["rmse"]),
+            "test_r2":         float(metrics["r2"]),
+            "test_mape":       float(metrics["mape"]),
+            "test_gini":       float(metrics["gini"]),
+            "best_epoch":      best_epoch,
+            "val_mae_best":    float(h["val_mae"][best_epoch - 1]),
+            "val_loss_best":   float(h["val_loss"][best_epoch - 1]),
+            "total_params":    int(model.count_params()),
+        })
+
+        mlflow.set_tags({
+            "model_family":  "neural_network",
+            "framework":     "keras",
+            "target":        "premium_brut",
+            "dataset":       "insurance.csv",
+        })
+
+        # ── Artefacts ───────────────────────────────────────────────────────
+        METRICS_DIR.mkdir(parents=True, exist_ok=True)
+        MODELS_DIR.mkdir(parents=True, exist_ok=True)
+        plot_training_history(history, out_dir=str(PLOTS_DIR))
+
+        mlflow.log_artifact(str(PLOTS_DIR / "training_curves.png"), artifact_path="plots")
+
+        save_model(model, "model_premium_direct", out_dir=str(MODELS_DIR))
+        mlflow.keras.log_model(model, artifact_path="model")
+
+        import shutil
+        shutil.copy2(PROCESSED_DIR / "preprocessor_premium_direct.joblib",
+                     MODELS_DIR / "preprocesseur.joblib")
+        mlflow.log_artifact(str(MODELS_DIR / "preprocesseur.joblib"), artifact_path="preprocessor")
+
+        print(f"\n  MLflow run_id : {run.info.run_id}")
+        print(f"  Experiment   : {_MLFLOW_EXPERIMENT}")
+        print(f"  Tracking URI : {_MLFLOW_URI}")
+
+    # ── Sauvegarde locale JSON + CSV (inchangée) ─────────────────────────────
     save_history(history.history, out_dir=METRICS_DIR, stem="nn_history")
-
-    # ── Métriques sur le jeu de test → JSON + CSV ───────────────────────────
-    y_pred = predict(model, d["X_test"])
-    metrics = compute_metrics(d["y_test"], y_pred)
-    print_metrics(metrics, label="NN — Jeu de test")
     save_metrics(metrics, out_dir=METRICS_DIR, stem="nn_metrics")
-
-    # ── Prédictions détaillées → CSV ────────────────────────────────────────
     save_predictions(d["y_test"], y_pred, path=PREDS_DIR / "predictions_nn.csv")
 
-    save_model(model, "model_premium_direct", out_dir=str(MODELS_DIR))
-
-    # ── Préprocesseur → outputs/models/nn/ ─────────────────────────────────
-    import shutil
-    MODELS_DIR.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(PROCESSED_DIR / "preprocessor_premium_direct.joblib",
-                 MODELS_DIR / "preprocesseur.joblib")
-    print(f"Préprocesseur sauvegardé : {MODELS_DIR / 'preprocesseur.joblib'}")
-
-    # ── Architecture + infos modèle → JSON + CSV ────────────────────────────
-    h = history.history
-    best_epoch = int(np.argmin(h["val_loss"])) + 1
     model_info = {
         "model_type":        "NeuralNetwork",
         "target":            "Premium (€)",
@@ -132,16 +192,15 @@ def step_train():
         "epochs_run":        len(h["loss"]),
         "best_epoch":        best_epoch,
         "train_metrics": {
-            "loss_mse":  float(h["loss"][best_epoch - 1]),
-            "mae":       float(h["mae"][best_epoch - 1]),
+            "loss_mse":     float(h["loss"][best_epoch - 1]),
+            "mae":          float(h["mae"][best_epoch - 1]),
             "val_loss_mse": float(h["val_loss"][best_epoch - 1]),
-            "val_mae":   float(h["val_mae"][best_epoch - 1]),
+            "val_mae":      float(h["val_mae"][best_epoch - 1]),
         },
         "test_metrics": {k: float(v) for k, v in metrics.items()},
     }
     save_metrics(model_info, out_dir=METRICS_DIR, stem="nn_model_info")
 
-    # ── Comparaison NN vs GLM ───────────────────────────────────────────────
     from src.utils.comparison import generate_comparison
     generate_comparison()
 
