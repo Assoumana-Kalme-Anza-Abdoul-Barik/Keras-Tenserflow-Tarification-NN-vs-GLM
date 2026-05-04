@@ -75,7 +75,9 @@ def step_train():
 
     import mlflow
     import mlflow.keras
-    from mlflow.keras import MLflowCallback
+
+    # Désactive l'autologging MLflow pour éviter le conflit avec le callback manuel
+    mlflow.keras.autolog(disable=True)
 
     mlflow.set_tracking_uri(_MLFLOW_URI)
     mlflow.set_experiment(_MLFLOW_EXPERIMENT)
@@ -84,6 +86,12 @@ def step_train():
 
     model = build_model(input_dim=d["X_train"].shape[1])
     model.summary()
+
+    # Callback minimal : log métriques epoch par epoch sans dépendre de MLflowCallback
+    class _MLflowEpochLogger(tf.keras.callbacks.Callback):
+        def on_epoch_end(self, epoch, logs=None):
+            if logs:
+                mlflow.log_metrics({k: float(v) for k, v in logs.items()}, step=epoch + 1)
 
     with mlflow.start_run(run_name="nn_premium_direct") as run:
 
@@ -108,13 +116,13 @@ def step_train():
             "n_test":            int(d["X_test"].shape[0]),
         })
 
-        # ── Entraînement (MLflowCallback logue loss/mae epoch par epoch) ────
+        # ── Entraînement — métriques loggées epoch par epoch ────────────────
         history = model.fit(
             d["X_train"], d["y_train"],
             validation_split = 0.2,
             epochs           = 100,
             batch_size       = 512,
-            callbacks        = get_callbacks() + [MLflowCallback(run=run)],
+            callbacks        = get_callbacks() + [_MLflowEpochLogger()],
             verbose          = 1,
         )
 
