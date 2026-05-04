@@ -1,2 +1,0 @@
-model_type,target,description,input_dim,output_dim,output_activation,optimizer,learning_rate,amsgrad,loss_function,total_params,trainable_params,n_train,n_test,epochs_run,best_epoch
-NeuralNetwork,Premium (€),Prédiction directe de la prime brute (softplus output),28,1,softplus,Adam,0.0005,True,MSE,14977,14529,84444,21111,100,93
